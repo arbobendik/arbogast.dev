@@ -8,9 +8,11 @@
 const OCEAN_CELLS = 128;
 const OCEAN_STEP = 1 / 60;
 const OCEAN_ITERATIONS = 12;
-// Drawn at this fraction of the window's resolution, as the lines are soft anyway, with this many lines along the shorter side.
+// Seconds simulated before the ocean is first drawn, so the swell has already rolled in.
+const OCEAN_WARMUP = 10;
+// Drawn at this fraction of the window's resolution, as the lines are soft anyway, with lines this many rem apart.
 const OCEAN_RESOLUTION = .5;
-const OCEAN_LINES = 48;
+const OCEAN_LINE_SPACING = 1;
 // The current all water returns to by this fraction per step, flowing right, so sheets come in from the left.
 const OCEAN_CURRENT = [.02, .002];
 const OCEAN_CALM = .005;
@@ -19,7 +21,7 @@ const WAVE_SPEED = .05;
 const WAVE_KEEP = .999;
 // A swell rolling in from the left in groups, up to SWELL_HEIGHT line spacings high, at SWELL_RATE radians per second,
 // its crests slanted by SWELL_SLANT radians per shorter side.
-const SWELL_HEIGHT = .7;
+const SWELL_HEIGHT = .44;
 const SWELL_RATE = 6;
 const SWELL_SLANT = 15;
 // At most ICE_SHEETS at once, a new one after a random pause, sizes, how far they turn per second, how long the largest
@@ -27,21 +29,21 @@ const SWELL_SLANT = 15;
 // under them takes on per step. They push the water down by ICE_DRAFT line spacings where they move in, so it rises around them,
 // and calm the waves under them by ICE_CALM per step, leaving a lee behind them.
 const ICE_SHEETS = 8;
-const ICE_PAUSE_MIN = 4;
-const ICE_PAUSE_MAX = 12;
+const ICE_PAUSE_MIN = 20;
+const ICE_PAUSE_MAX = 35;
 const ICE_SIZE_MIN = .04;
 const ICE_SIZE_MAX = .12;
 const ICE_SPIN = .05;
 const ICE_INERTIA = 2;
 const ICE_BOUNCE = 2;
 const ICE_GRIP = .1;
-const ICE_DRAFT = .3;
+const ICE_DRAFT = .19;
 const ICE_CALM = .15;
 // How much of the pointer's speed the water under it takes on per step, how far around it, and how many line spacings
 // deep it pushes the water down, which rises behind it as it moves on.
 const POINTER_GRIP = .2;
 const POINTER_RADIUS = .02;
-const POINTER_DEPTH = 2.25;
+const POINTER_DEPTH = 1.4;
 
 // One triangle covering the whole target.
 const OCEAN_VERTEX = `#version 300 es
@@ -160,6 +162,7 @@ void main() {
 // The water as broken lines bent by its waves, the dashes drifting with the current, and the sheets as outlined slabs riding them.
 const OCEAN_DRAW = `
 uniform float scale;
+uniform float lines;
 uniform vec2 view;
 uniform vec3 color;
 
@@ -184,11 +187,11 @@ void main() {
     vec4 sheet = sheets[i];
     float heave = height(sheet.xy) + height(sheet.xy + vec2(sheet.z, 0)) + height(sheet.xy - vec2(sheet.z, 0))
       + height(sheet.xy + vec2(0, sheet.z)) + height(sheet.xy - vec2(0, sheet.z));
-    vec2 lifted = p + vec2(0, heave / 5. / float(${OCEAN_LINES}));
+    vec2 lifted = p + vec2(0, heave / 5. / lines);
     ice = min(ice, edge(lifted, i));
     slab = min(slab, edge(lifted + vec2(0, .01), i));
   }
-  float y = p.y * float(${OCEAN_LINES}) + height(p);
+  float y = p.y * lines + height(p);
   float water = line(y, abs(fract(y - .5) - .5)) * step(.35, noise(vec2((p.x - time * float(${OCEAN_CURRENT[0]})) * 8., floor(y + .5))));
   float hidden = min(ice, slab);
   water *= smoothstep(0., fwidth(hidden), hidden);
@@ -256,6 +259,7 @@ function drawOcean() {
     pressures = [target(gl.RG16F), target(gl.RG16F)];
     gl.useProgram(programs.draw.program);
     gl.uniform1f(programs.draw.scale, side * OCEAN_RESOLUTION);
+    gl.uniform1f(programs.draw.lines, side / (OCEAN_LINE_SPACING * parseFloat(getComputedStyle(document.documentElement).fontSize)));
     gl.uniform2fv(programs.draw.view, view);
   };
 
@@ -373,5 +377,8 @@ function drawOcean() {
   resize();
   paint();
   for (let i = 0; i < ICE_SHEETS / 2; i++) spawn(Math.random() * view[0], Math.random() * view[1]);
+  let now = performance.now() / 1000;
+  drift(now, 0);
+  for (let time = now - OCEAN_WARMUP; time < now; time += OCEAN_STEP) simulate(time);
   requestAnimationFrame(frame);
 }

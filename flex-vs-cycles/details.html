@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flex vs Cycles</title>
+<link rel="icon" href="favicon.ico">
+<style>
+@font-face {
+  font-family: Roboto;
+  src: local(Roboto), url(fonts/roboto-site.woff2) format("woff2");
+  font-weight: 100 900;
+  font-stretch: 75% 100%;
+  font-display: swap;
+}
+:root {
+  color-scheme: light dark;
+  --font: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --base: #bdd6dd;
+  --tone: #c4f1ff;
+  --light: #f2fdff;
+  --shadow-dark: #73858a;
+  --menu: #bdd6dd80;
+  --text: #333;
+  --name: #282828;
+  --rule: #73858a;
+  --focus: #0072B2;
+  --series-flex: #0072B2;
+  --series-cycles: #B34A00;
+  --series-restir-on: #00805E;
+  --label-flex: #00559A;
+  --label-cycles: #7F3900;
+  --label-restir-on: #00664B;
+  background-color: var(--tone);
+  font-family: var(--font);
+  font-size: clamp(14px, 2vh, 50px);
+  line-height: 1.5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --base: #111;
+    --tone: #0e0222;
+    --light: #2b1258;
+    --shadow-dark: #2e2e3f;
+    --text: #aaa;
+    --name: #ccc;
+    --rule: #666;
+    --focus: #56B4E9;
+    --series-flex: #56B4E9;
+    --series-cycles: #E69F00;
+    --series-restir-on: #009E73;
+    --label-flex: #56B4E9;
+    --label-cycles: #E69F00;
+    --label-restir-on: #009E73;
+    --menu: #1114;
+  }
+}
+:root[data-theme="dark"] {
+  --base: #111;
+  --tone: #0e0222;
+  --light: #2b1258;
+  --shadow-dark: #2e2e3f;
+  --text: #aaa;
+  --name: #ccc;
+  --rule: #666;
+  --focus: #56B4E9;
+  --series-flex: #56B4E9;
+  --series-cycles: #E69F00;
+  --series-restir-on: #009E73;
+  --label-flex: #56B4E9;
+  --label-cycles: #E69F00;
+  --label-restir-on: #009E73;
+  --menu: #1114;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; color: var(--text); overflow-wrap: break-word; }
+.menuBackground { position: fixed; top: 0; left: 0; width: 100%; height: 5rem; z-index: 1; background-color: var(--menu); backdrop-filter: blur(1.5vmin); -webkit-backdrop-filter: blur(1.5vmin); }
+.menu { position: fixed; top: 0; left: 0; right: 0; height: 5rem; z-index: 2; }
+.menu > * { position: absolute; }
+#name { left: 11rem; top: 1.5rem; text-align: left; text-decoration: none; text-shadow: none; }
+#name p { color: var(--name); font-weight: 450; line-height: 1; margin: 0; text-shadow: none; }
+#name > #familyName { margin-left: .75rem; }
+.menu nav { right: 3rem; top: 1rem; line-height: 3rem; }
+.menu nav a { margin-left: 1rem; color: var(--name); text-decoration: none; text-shadow: none; }
+/* like the gallery's images: rounded, glowing in its own color and growing a little when hovered */
+.button { --glow: #aaa; top: 1rem; width: 3rem; height: 3rem; display: grid; justify-content: center; align-items: center; overflow: hidden; border: none; border-radius: .25rem; padding: 0; cursor: pointer; background-color: var(--glow); box-shadow: 0 0 .75rem var(--glow); transition: transform .3s ease-in-out; }
+.button:hover { transform: scale(1.06); }
+.button img { width: 2rem; }
+#theme { left: 1rem; }
+.github { --glow: #000; left: 5rem; }
+.github img { width: 3rem; }
+html { scroll-padding-top: 5rem; }
+@media (max-width: 62.5rem), (pointer: coarse) { .menu nav { display: none; } }
+.band { padding: 0; }
+.band > :not(.subsection) { padding: 0 2.5% 0 10%; }
+@media (max-width: 62.5rem), (max-aspect-ratio: 143/100) {
+  .band > :not(.subsection) { padding: 0 10%; }
+}
+.subsection { display: flex; align-items: center; gap: 4rem; padding: max(5vh, min(10vh, 30vh - 20vw)) 10% 10vh; min-height: 40vmin; }
+.subsection > .text { flex: none; width: calc(100% - 4rem - min(35rem, 80vmin)); }
+.parity { font-size: clamp(2rem, 4.5vw, 3.5rem); line-height: 1.1; letter-spacing: normal; margin: 0 0 1rem; }
+.subline { font-size: 1.25em; }
+.subsection > .text:only-child { width: min(max(80vmin, 45vw), 45rem); }
+.wrap > .band:first-child > :first-child { padding-top: 7.5rem; }
+.subsection h2 { margin: .83em 0; }
+.subsection .comparison { margin-bottom: 0; }
+.subsection > .gallery { flex: none; width: 35rem; max-width: min(35rem, 80vmin); }
+.band:nth-child(even) > .subsection { flex-direction: row-reverse; }
+.subsection.flip { flex-direction: row-reverse; }
+.scene > .subsection { padding: 1rem 0; min-height: 0; }
+.subsection > .pair { flex: 1 1 20rem; }
+@media (max-width: 62.5rem), (max-aspect-ratio: 143/100) {
+  .subsection, .band:nth-child(even) > .subsection { flex-direction: column; gap: 2rem; padding-left: 0; padding-right: 0; }
+  .subsection > .text, .subsection > .gallery { flex: none; width: max(80vmin, 45vw); max-width: none; }
+}
+.wrap { margin: 0; overflow-x: clip; }
+a { color: var(--text); text-decoration: underline; text-underline-offset: .15em; }
+a:focus-visible, .handle:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+h1, h2, h3 { color: var(--text); line-height: 1.2; text-wrap: balance; }
+h1 { font-size: min(14vmin, 13vw); font-weight: 700; letter-spacing: .7vh; line-height: 1.2; margin: 5vh 0; }
+h2 { font-size: 1.5em; font-weight: 700; margin: 2.5rem 0 1rem; }
+h3 { font-size: 1em; font-weight: 500; margin: 1.5rem 0 .5rem; }
+p { margin: 0 0 1rem; font-weight: 450; }
+h1, h2, h3, p, li, a { text-shadow: calc(var(--sx, 0) * -.5rem) calc(var(--sy, 0) * -.5rem) 2.5rem var(--light), calc(var(--sx, 0) * .5rem) calc(var(--sy, 0) * .5rem) 2.5rem var(--shadow-dark); }
+.note { font-size: .9375rem; margin-bottom: .5rem; }
+#dsgvo { max-width: 90vmin; margin: 3rem auto 0; padding: 0 max(16px, 6vmin); font-size: .75rem; text-align: right; }
+#dsgvo a { margin-left: 1rem; }
+.meta { font-size: .9375rem; margin-bottom: .4rem; }
+.scene { margin-top: 2.5rem; }
+.comparison { margin-bottom: 1.5rem; }
+.caption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .25rem 1rem; margin-bottom: .5rem; }
+.caption b { font-size: 1.35rem; margin-left: .25rem; }
+.side-flex { color: var(--label-flex); }
+.side-cycles { color: var(--label-cycles); }
+.compare { position: relative; margin: 0; overflow: hidden; touch-action: pan-y; user-select: none; --split: 50%; box-shadow: 0 0 1.5rem .25rem var(--shadow-dark); }
+.compare img { display: block; width: 100%; height: auto; }
+.compare .flex { position: absolute; top: 0; left: 0; clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+.compare .handle { position: absolute; top: 0; bottom: 0; left: var(--split); width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 0 1px #111; cursor: ew-resize; }
+.compare .handle::after { content: ""; position: absolute; top: 50%; left: 50%; width: 1.75rem; height: 1.75rem; margin: -.875rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #111, 0 0 8px rgba(0, 0, 0, .5); }
+.compare .badge { position: absolute; top: .5rem; z-index: 1; padding: .15rem .5rem; font-size: .9375rem; background: var(--base); color: var(--text); }
+.compare .badge-flex { left: .5rem; }
+.compare .badge-cycles { right: .5rem; }
+.pair { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+@media (min-width: 640px) { .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pair figure { margin: 0; }
+/* A's glow: a pre-blurred copy behind the image, outside its frame; the visible image is untouched */
+.glow { display: block; position: relative; isolation: isolate; }
+.glow > img { display: block; width: 100%; height: auto; }
+.glow > img:first-child { border-radius: .25rem; }
+.glow > .shadow { z-index: -1; position: absolute; top: -21%; left: -21%; width: 142%; }
+.pair img { display: block; width: 100%; height: auto; }
+.outlined { position: relative; margin: 0; }
+.outlined > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.outlined svg { filter: drop-shadow(0 0 2px #111); }
+.outlined rect { fill: none; stroke: #fff; }
+.outlined text { fill: #fff; font-weight: 700; }
+@media (min-width: 40rem) { .cutouts .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.band > .cutouts { box-sizing: border-box; width: max(80vmin, 45vw); max-width: 100%; margin: 0 auto 10vh; padding: 0; }
+.pair figcaption { position: relative; z-index: 1; display: inline-block; background: var(--base); border-radius: .25rem; padding: .15rem .4rem; font-variant-numeric: tabular-nums; }
+.chart { margin: 0; min-width: 0; }
+.flag { white-space: nowrap; }
+table { width: 100%; border-collapse: collapse; font-size: .9375rem; font-variant-numeric: tabular-nums; margin-bottom: 1.5rem; }
+caption { text-align: left; margin-bottom: .5rem; }
+th, td { border-bottom: 1px solid var(--rule); padding: .4rem .5rem; text-align: left; vertical-align: top; }
+table.features td { overflow-wrap: anywhere; }
+th { font-weight: 700; }
+figure svg { display: block; width: 100%; height: auto; }
+dl { display: grid; grid-template-columns: 1fr; gap: .25rem 1rem; margin: 0 0 1.5rem; }
+dt { font-weight: 700; }
+dd { margin: 0 0 .5rem; }
+@media (min-width: 40rem) {
+  dl { grid-template-columns: 12rem 1fr; }
+  dd { margin: 0; }
+}
+@media (max-width: 39.99rem) {
+  table.stack caption { display: block; }
+  table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  table.stack, table.stack tbody, table.stack tr, table.stack th, table.stack td { display: block; }
+  table.stack tr { border-bottom: 1px solid var(--rule); padding: .6rem 0; }
+  table.stack th, table.stack td { border: 0; padding: .1rem 0; }
+  table.stack th[scope="row"] { font-size: 1.05rem; }
+  table.stack td::before { display: block; font-weight: 700; }
+  table.stack td[data-label]::before { content: attr(data-label); }
+}
+.hero-claims { grid-area: claims; }
+.convergence svg { display: block; width: 100%; height: auto; font-size: 23px; }
+@media (min-width: 40rem) { .convergence svg { font-size: 13px; } }
+@media (min-width: 60rem) { .convergence svg { font-size: 10px; } }
+.convergence text { fill: var(--text); }
+.convergence .grid { stroke: var(--rule); stroke-opacity: .5; }
+.convergence .series-cycles { --c: var(--series-cycles); }
+.convergence .series-flex { --c: var(--series-flex); }
+.convergence .series-restir-on { --c: var(--series-restir-on); }
+.convergence .series-cycles, .convergence .series-flex, .convergence .series-restir-on { stroke: var(--c); fill: var(--c); }
+.convergence polyline { stroke-width: 2.5; }
+.convergence .target { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.convergence .floor { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 2 4; }
+.convergence .leader { stroke: var(--rule); stroke-width: 1; }
+.convergence .label { font-weight: 700; }
+.convergence .annotation { font-weight: 700; fill: var(--name); }
+.convergence .marker { stroke: #fff; stroke-width: 1.5; }
+.convergence .label-cycles { fill: var(--label-cycles); }
+.convergence .label-flex { fill: var(--label-flex); }
+.convergence .label-restir-on { fill: var(--label-restir-on); }
+@media (max-width: 59.99rem) {
+  table.sweep caption { display: block; }
+  table.sweep thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  table.sweep, table.sweep tbody, table.sweep tr, table.sweep th, table.sweep td { display: block; }
+  table.sweep tr { display: grid; grid-template-columns: 1fr 1fr; gap: .1rem 1rem; border-bottom: 1px solid var(--rule); padding: .6rem 0; }
+  table.sweep th, table.sweep td { border: 0; padding: .1rem 0; }
+  table.sweep th[scope="row"] { grid-column: 1 / -1; font-size: 1.05rem; }
+  table.sweep th[scope="row"]::before, table.sweep td[data-label]::before { display: inline; content: attr(data-label) " "; font-weight: 700; }
+}
+
+</style>
+<body>
+<div class="menuBackground"></div>
+<header class="menu">
+<button id="theme" class="button" type="button" title="Switch between dark and light theme"><img id="themeIcon" alt="" src="icons/moon.webp"/></button>
+<a class="button github" href="https://github.com/arbobendik/flex-cuda-pt" title="flex-cuda-pt on GitHub"><img alt="GitHub" src="icons/github.webp"/></a>
+<a id="name" href="../" title="arbogast.dev"><p>Bendik</p><p id="familyName">Arbogast</p></a>
+<nav><a href="index.html#classroom">Classroom</a><a href="index.html#cornell">Cornell box</a><a href="index.html#showcase">Material baking showcase</a><a href="index.html#license">License</a><a href="details.html">Methods and data</a></nav>
+</header>
+<main class="wrap">
+<div class="band" id="classroom">
+<section class="scene">
+<h2 class="typed">Classroom</h2>
+<h3>Equal samples and equal time</h3>
+<div class="comparison">
+<p class="caption"><span class="side-flex">Flex (ReSTIR)</span><span class="side-cycles">Cycles</span></p>
+<figure class="compare" style="--split: 50%">
+<img class="cycles" src="img/classroom/equal-samples-cycles-32.webp" alt="Classroom equal samples, Cycles">
+<img class="flex" src="img/classroom/equal-samples-flex_restir_on-32.webp" alt="Classroom equal samples, Flex (ReSTIR)">
+<span class="badge badge-flex">32 spp</span>
+<span class="badge badge-cycles">32 spp</span>
+<span class="handle" role="slider" tabindex="0" aria-label="Classroom equal samples" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></span>
+</figure>
+</div>
+<p class="note">GPU Test GPU; Blender 5.2.2; 32 spp; 2 holds.</p>
+<p class="note">Budget 1.80 s.</p>
+<div class="comparison">
+<p class="caption"><span class="side-flex">Flex (ReSTIR) <b>1.80 s</b></span><span class="side-cycles">Cycles <b>1.74 s</b></span></p>
+<figure class="compare" style="--split: 50%">
+<img class="cycles" src="img/classroom/equal-time-cycles.webp" alt="Classroom equal time, Cycles">
+<img class="flex" src="img/classroom/equal-time-flex_restir_on.webp" alt="Classroom equal time, Flex (ReSTIR)">
+<span class="badge badge-flex">24 spp</span>
+<span class="badge badge-cycles">limit 1.73 s</span>
+<span class="handle" role="slider" tabindex="0" aria-label="Classroom equal time" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></span>
+</figure>
+</div>
+<div class="subsection flip">
+<div class="text">
+<h3>Denoised</h3>
+<p class="note">Images only.</p>
+</div>
+<div class="pair">
+<figure><span class="glow"><img src="img/classroom/denoised-flex_restir_on.webp" alt="Classroom, Flex (ReSTIR), denoised"><img class="shadow" src="glow/img/classroom/denoised-flex_restir_on.webp" alt=""></span><figcaption>Flex (ReSTIR) 1.82 s</figcaption></figure>
+<figure><span class="glow"><img src="img/classroom/denoised-cycles.webp" alt="Classroom, Cycles, denoised"><img class="shadow" src="glow/img/classroom/denoised-cycles.webp" alt=""></span><figcaption>Cycles 1.73 s</figcaption></figure>
+</div>
+</div>
+<h3>Throughput</h3>
+<table class="stack throughput">
+<caption>Throughput at 32 spp, medians over 2 holds</caption>
+<thead><tr><th>Renderer</th><th>Samples per second</th><th>Warm time</th></tr></thead>
+<tbody>
+<tr><th scope="row">Flex, ReSTIR off</th><td data-label="Samples per second">16.6 M samples/s</td><td data-label="Warm time">1.78 s</td></tr>
+<tr><th scope="row">Cycles</th><td data-label="Samples per second">34.3 M samples/s</td><td data-label="Warm time">0.86 s</td></tr>
+</tbody>
+</table>
+<p class="note">Flex with ReSTIR off is 0.48× the samples per second of Cycles: median over 16 ABBA blocks, with the blocks ranging from 0.46× to 0.51×.</p>
+</section>
+</div>
+<div class="band" id="convergence">
+<section class="convergence-section">
+<h2 class="typed">Same noise, less time</h2>
+<figure class="chart wide convergence">
+<svg viewBox="0 0 620 380" role="img" aria-label="Classroom: relMSE against warm render time for Cycles and both Flex modes">
+<line class="grid" x1="118.0" y1="16" x2="118.0" y2="306"/>
+<text x="118.0" y="337" text-anchor="middle">0.01</text>
+<line class="grid" x1="168.8" y1="16" x2="168.8" y2="306"/>
+<text x="168.8" y="337" text-anchor="middle">0.1</text>
+<line class="grid" x1="219.6" y1="16" x2="219.6" y2="306"/>
+<text x="219.6" y="337" text-anchor="middle">1</text>
+<line class="grid" x1="270.4" y1="16" x2="270.4" y2="306"/>
+<text x="270.4" y="337" text-anchor="middle">10</text>
+<line class="grid" x1="321.2" y1="16" x2="321.2" y2="306"/>
+<text x="321.2" y="337" text-anchor="middle">100</text>
+<line class="grid" x1="372.0" y1="16" x2="372.0" y2="306"/>
+<text x="372.0" y="337" text-anchor="middle">1000</text>
+<line class="grid" x1="118" y1="306.0" x2="372" y2="306.0"/>
+<text x="110" y="311.0" text-anchor="end">1e-05</text>
+<line class="grid" x1="118" y1="248.0" x2="372" y2="248.0"/>
+<text x="110" y="253.0" text-anchor="end">0.0001</text>
+<line class="grid" x1="118" y1="190.0" x2="372" y2="190.0"/>
+<text x="110" y="195.0" text-anchor="end">0.001</text>
+<line class="grid" x1="118" y1="132.0" x2="372" y2="132.0"/>
+<text x="110" y="137.0" text-anchor="end">0.01</text>
+<line class="grid" x1="118" y1="74.0" x2="372" y2="74.0"/>
+<text x="110" y="79.0" text-anchor="end">0.1</text>
+<line class="grid" x1="118" y1="16.0" x2="372" y2="16.0"/>
+<text x="110" y="21.0" text-anchor="end">1</text>
+<text x="245.0" y="366" text-anchor="middle">warm render time, s (log scale)</text>
+<text transform="translate(22 161.0) rotate(-90)" text-anchor="middle">relMSE (log scale)</text>
+<g class="series-cycles"><polyline points="162.5,16.0 177.7,50.9 202.0,85.8 216.0,103.3 230.6,120.8 260.7,155.7 291.2,190.6 321.7,225.5" fill="none"/>
+<circle cx="162.5" cy="16.0" r="3" stroke="none"/>
+<circle cx="177.7" cy="50.9" r="3" stroke="none"/>
+<circle cx="202.0" cy="85.8" r="3" stroke="none"/>
+<circle cx="216.0" cy="103.3" r="3" stroke="none"/>
+<circle cx="230.6" cy="120.8" r="3" stroke="none"/>
+<circle cx="260.7" cy="155.7" r="3" stroke="none"/>
+<circle cx="291.2" cy="190.6" r="3" stroke="none"/>
+<circle cx="321.7" cy="225.5" r="3" stroke="none"/>
+</g>
+<g class="series-flex"><polyline points="189.0,21.6 199.4,56.5 219.6,91.5 232.6,108.9 246.6,126.4 276.2,161.3 306.5,196.2 337.0,231.1" fill="none"/>
+<circle cx="189.0" cy="21.6" r="3" stroke="none"/>
+<circle cx="199.4" cy="56.5" r="3" stroke="none"/>
+<circle cx="219.6" cy="91.5" r="3" stroke="none"/>
+<circle cx="232.6" cy="108.9" r="3" stroke="none"/>
+<circle cx="246.6" cy="126.4" r="3" stroke="none"/>
+<circle cx="276.2" cy="161.3" r="3" stroke="none"/>
+<circle cx="306.5" cy="196.2" r="3" stroke="none"/>
+<circle cx="337.0" cy="231.1" r="3" stroke="none"/>
+</g>
+<g class="series-restir-on"><polyline points="187.2,28.9 194.5,63.8 211.1,98.7 222.9,116.2 236.2,133.6 265.1,168.5 295.3,203.5 325.8,238.4" fill="none"/>
+<circle cx="187.2" cy="28.9" r="3" stroke="none"/>
+<circle cx="194.5" cy="63.8" r="3" stroke="none"/>
+<circle cx="211.1" cy="98.7" r="3" stroke="none"/>
+<circle cx="222.9" cy="116.2" r="3" stroke="none"/>
+<circle cx="236.2" cy="133.6" r="3" stroke="none"/>
+<circle cx="265.1" cy="168.5" r="3" stroke="none"/>
+<circle cx="295.3" cy="203.5" r="3" stroke="none"/>
+<circle cx="325.8" cy="238.4" r="3" stroke="none"/>
+</g>
+<line class="target" x1="118" y1="103.3" x2="372" y2="103.3"/>
+<line class="floor" x1="118" y1="271.1" x2="372" y2="271.1"/>
+<g class="series-restir-on"><circle class="marker" cx="214.2" cy="103.3" r="6"/></g>
+<g class="series-flex"><circle class="marker" cx="228.4" cy="103.3" r="6"/></g>
+<g class="series-cycles"><circle class="marker" cx="216.0" cy="103.3" r="6"/></g>
+<text class="annotation" x="126"><tspan x="126" y="268">same noise at 1.1×</tspan><tspan x="126" y="296">less time</tspan></text>
+<line class="leader" x1="325.7" y1="225.5" x2="396" y2="225.5"/>
+<text class="label label-cycles" x="400" y="230.5">Cycles</text>
+<line class="leader" x1="341.0" y1="231.1" x2="396" y2="252.5"/>
+<text class="label label-flex" x="400" y="257.5">Flex, ReSTIR off</text>
+<line class="leader" x1="329.8" y1="238.4" x2="396" y2="279.5"/>
+<text class="label label-restir-on" x="400" y="284.5">Flex, ReSTIR on</text>
+<line class="leader" x1="376.0" y1="271.1" x2="396" y2="306.5"/>
+<text class="label label-floor" x="400" y="311.5">reference floor</text>
+<text class="label label-target" x="400" y="108.3">Cycles 32-spp error</text>
+</svg>
+</figure>
+<table class="stack time-to-target">
+<caption>Time to Cycles’ 32-spp error, hold S1-classroom-1</caption>
+<thead><tr><th>Renderer</th><th>Time to target</th><th>Status</th><th>Speed-up over Cycles</th></tr></thead>
+<tbody>
+<tr><th scope="row">Cycles</th><td data-label="Time to target">0.85 s</td><td data-label="Status">interpolated</td><td data-label="Speed-up">reference</td></tr>
+<tr><th scope="row">Flex, ReSTIR off</th><td data-label="Time to target">1.49 s</td><td data-label="Status">interpolated</td><td data-label="Speed-up">0.57×</td></tr>
+<tr><th scope="row">Flex, ReSTIR on</th><td data-label="Time to target">0.78 s</td><td data-label="Status">interpolated</td><td data-label="Speed-up">1.09×</td></tr>
+</tbody>
+</table>
+<p class="note">ReSTIR gain, off over on, within the same hold: 1.90×. Each point is one run; the time is interpolated log–log between the two sweep points that bracket the target.</p>
+</section>
+</div>
+<div class="band" id="how">
+<section class="how">
+<h2 class="typed">How Flex works</h2>
+<ul class="how"><li>Flex reuses paths across pixels and samples with ReSTIR PT Enhanced. <a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/README.md#L3-L4" title="reuses paths across pixels and samples with NVIDIA&#x27;s ReSTIR PT Enhanced">flex-cuda-pt@f36daea README.md:3-4</a></li><li>Flex requires an RTX GPU. <a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/README.md#L7" title="Requires an RTX GPU">flex-cuda-pt@f36daea README.md:7</a></li><li>OptiX shaders are compiled with <span class="flag">-arch</span>=compute_75. <a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/Makefile#L22" title="-arch=compute_75">flex-cuda-pt@f36daea Makefile:22</a></li><li>Flex bakes material graphs over the object&#x27;s UVs into textures. <a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L310" title="as a unit baked over its object&#x27;s UVs">flex-cuda-pt@f36daea src/<wbr>__init__.py:310</a></li></ul>
+</section>
+</div>
+<div class="band" id="cornell">
+<section class="scene">
+<h2 class="typed">Cornell box</h2>
+<h3>Equal samples</h3>
+<p class="note">32 spp; images only.</p>
+<div class="comparison">
+<p class="caption"><span class="side-flex">Flex (ReSTIR)</span><span class="side-cycles">Cycles</span></p>
+<figure class="compare" style="--split: 50%">
+<img class="cycles" src="img/cornell/equal-samples-cycles-32.webp" alt="Cornell box equal samples, Cycles">
+<img class="flex" src="img/cornell/equal-samples-flex_restir_on-32.webp" alt="Cornell box equal samples, Flex (ReSTIR)">
+<span class="badge badge-flex">32 spp</span>
+<span class="badge badge-cycles">32 spp</span>
+<span class="handle" role="slider" tabindex="0" aria-label="Cornell box equal samples" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></span>
+</figure>
+</div>
+</section>
+</div>
+<div class="band" id="appendix">
+<section class="appendix">
+<h2 class="typed">Appendix</h2>
+<h3>Classroom sweep</h3>
+<table class="stack sweep">
+<caption>One run per sample count; relMSE and FLIP against the Cycles reference</caption>
+<thead><tr><th>spp</th><th>Cycles warm s</th><th>Cycles relMSE</th><th>Cycles FLIP</th><th>Flex, ReSTIR off warm s</th><th>Flex, ReSTIR off relMSE</th><th>Flex, ReSTIR off FLIP</th><th>Flex, ReSTIR on warm s</th><th>Flex, ReSTIR on relMSE</th><th>Flex, ReSTIR on FLIP</th></tr></thead>
+<tbody>
+<tr><th scope="row" data-label="spp">1</th><td data-label="Cycles warm s">0.075</td><td data-label="Cycles relMSE">1</td><td data-label="Cycles FLIP">0.5</td><td data-label="Flex, ReSTIR off warm s">0.25</td><td data-label="Flex, ReSTIR off relMSE">0.8</td><td data-label="Flex, ReSTIR off FLIP">0.447</td><td data-label="Flex, ReSTIR on warm s">0.23</td><td data-label="Flex, ReSTIR on relMSE">0.6</td><td data-label="Flex, ReSTIR on FLIP">0.387</td></tr>
+<tr><th scope="row" data-label="spp">4</th><td data-label="Cycles warm s">0.15</td><td data-label="Cycles relMSE">0.25</td><td data-label="Cycles FLIP">0.25</td><td data-label="Flex, ReSTIR off warm s">0.4</td><td data-label="Flex, ReSTIR off relMSE">0.2</td><td data-label="Flex, ReSTIR off FLIP">0.224</td><td data-label="Flex, ReSTIR on warm s">0.32</td><td data-label="Flex, ReSTIR on relMSE">0.15</td><td data-label="Flex, ReSTIR on FLIP">0.194</td></tr>
+<tr><th scope="row" data-label="spp">16</th><td data-label="Cycles warm s">0.45</td><td data-label="Cycles relMSE">0.0625</td><td data-label="Cycles FLIP">0.125</td><td data-label="Flex, ReSTIR off warm s">1</td><td data-label="Flex, ReSTIR off relMSE">0.05</td><td data-label="Flex, ReSTIR off FLIP">0.112</td><td data-label="Flex, ReSTIR on warm s">0.68</td><td data-label="Flex, ReSTIR on relMSE">0.0375</td><td data-label="Flex, ReSTIR on FLIP">0.0968</td></tr>
+<tr><th scope="row" data-label="spp">32</th><td data-label="Cycles warm s">0.85</td><td data-label="Cycles relMSE">0.0312</td><td data-label="Cycles FLIP">0.0884</td><td data-label="Flex, ReSTIR off warm s">1.8</td><td data-label="Flex, ReSTIR off relMSE">0.025</td><td data-label="Flex, ReSTIR off FLIP">0.0791</td><td data-label="Flex, ReSTIR on warm s">1.16</td><td data-label="Flex, ReSTIR on relMSE">0.0187</td><td data-label="Flex, ReSTIR on FLIP">0.0685</td></tr>
+<tr><th scope="row" data-label="spp">64</th><td data-label="Cycles warm s">1.65</td><td data-label="Cycles relMSE">0.0156</td><td data-label="Cycles FLIP">0.0625</td><td data-label="Flex, ReSTIR off warm s">3.4</td><td data-label="Flex, ReSTIR off relMSE">0.0125</td><td data-label="Flex, ReSTIR off FLIP">0.0559</td><td data-label="Flex, ReSTIR on warm s">2.12</td><td data-label="Flex, ReSTIR on relMSE">0.00937</td><td data-label="Flex, ReSTIR on FLIP">0.0484</td></tr>
+<tr><th scope="row" data-label="spp">256</th><td data-label="Cycles warm s">6.45</td><td data-label="Cycles relMSE">0.00391</td><td data-label="Cycles FLIP">0.0312</td><td data-label="Flex, ReSTIR off warm s">13</td><td data-label="Flex, ReSTIR off relMSE">0.00313</td><td data-label="Flex, ReSTIR off FLIP">0.0279</td><td data-label="Flex, ReSTIR on warm s">7.88</td><td data-label="Flex, ReSTIR on relMSE">0.00234</td><td data-label="Flex, ReSTIR on FLIP">0.0242</td></tr>
+<tr><th scope="row" data-label="spp">1024</th><td data-label="Cycles warm s">25.6</td><td data-label="Cycles relMSE">0.000977</td><td data-label="Cycles FLIP">0.0156</td><td data-label="Flex, ReSTIR off warm s">51.4</td><td data-label="Flex, ReSTIR off relMSE">0.000781</td><td data-label="Flex, ReSTIR off FLIP">0.014</td><td data-label="Flex, ReSTIR on warm s">30.9</td><td data-label="Flex, ReSTIR on relMSE">0.000586</td><td data-label="Flex, ReSTIR on FLIP">0.0121</td></tr>
+<tr><th scope="row" data-label="spp">4096</th><td data-label="Cycles warm s">102</td><td data-label="Cycles relMSE">0.000244</td><td data-label="Cycles FLIP">0.00781</td><td data-label="Flex, ReSTIR off warm s">205</td><td data-label="Flex, ReSTIR off relMSE">0.000195</td><td data-label="Flex, ReSTIR off FLIP">0.00699</td><td data-label="Flex, ReSTIR on warm s">123</td><td data-label="Flex, ReSTIR on relMSE">0.000146</td><td data-label="Flex, ReSTIR on FLIP">0.00605</td></tr>
+</tbody>
+</table>
+<h3>Cornell box sweep</h3>
+<table class="stack sweep">
+<caption>One run per sample count; relMSE and FLIP against the Cycles reference</caption>
+<thead><tr><th>spp</th><th>Cycles relMSE</th><th>Cycles FLIP</th><th>Flex, ReSTIR off relMSE</th><th>Flex, ReSTIR off FLIP</th><th>Flex, ReSTIR on relMSE</th><th>Flex, ReSTIR on FLIP</th></tr></thead>
+<tbody>
+<tr><th scope="row" data-label="spp">1</th><td data-label="Cycles relMSE">1.5</td><td data-label="Cycles FLIP">0.612</td><td data-label="Flex, ReSTIR off relMSE">0.9</td><td data-label="Flex, ReSTIR off FLIP">0.474</td><td data-label="Flex, ReSTIR on relMSE">0.5</td><td data-label="Flex, ReSTIR on FLIP">0.354</td></tr>
+<tr><th scope="row" data-label="spp">4</th><td data-label="Cycles relMSE">0.375</td><td data-label="Cycles FLIP">0.306</td><td data-label="Flex, ReSTIR off relMSE">0.225</td><td data-label="Flex, ReSTIR off FLIP">0.237</td><td data-label="Flex, ReSTIR on relMSE">0.125</td><td data-label="Flex, ReSTIR on FLIP">0.177</td></tr>
+<tr><th scope="row" data-label="spp">16</th><td data-label="Cycles relMSE">0.0938</td><td data-label="Cycles FLIP">0.153</td><td data-label="Flex, ReSTIR off relMSE">0.0563</td><td data-label="Flex, ReSTIR off FLIP">0.119</td><td data-label="Flex, ReSTIR on relMSE">0.0312</td><td data-label="Flex, ReSTIR on FLIP">0.0884</td></tr>
+<tr><th scope="row" data-label="spp">32</th><td data-label="Cycles relMSE">0.0469</td><td data-label="Cycles FLIP">0.108</td><td data-label="Flex, ReSTIR off relMSE">0.0281</td><td data-label="Flex, ReSTIR off FLIP">0.0838</td><td data-label="Flex, ReSTIR on relMSE">0.0156</td><td data-label="Flex, ReSTIR on FLIP">0.0625</td></tr>
+<tr><th scope="row" data-label="spp">64</th><td data-label="Cycles relMSE">0.0234</td><td data-label="Cycles FLIP">0.0766</td><td data-label="Flex, ReSTIR off relMSE">0.0141</td><td data-label="Flex, ReSTIR off FLIP">0.0593</td><td data-label="Flex, ReSTIR on relMSE">0.00781</td><td data-label="Flex, ReSTIR on FLIP">0.0442</td></tr>
+<tr><th scope="row" data-label="spp">256</th><td data-label="Cycles relMSE">0.00586</td><td data-label="Cycles FLIP">0.0383</td><td data-label="Flex, ReSTIR off relMSE">0.00352</td><td data-label="Flex, ReSTIR off FLIP">0.0296</td><td data-label="Flex, ReSTIR on relMSE">0.00195</td><td data-label="Flex, ReSTIR on FLIP">0.0221</td></tr>
+<tr><th scope="row" data-label="spp">1024</th><td data-label="Cycles relMSE">0.00146</td><td data-label="Cycles FLIP">0.0191</td><td data-label="Flex, ReSTIR off relMSE">0.000879</td><td data-label="Flex, ReSTIR off FLIP">0.0148</td><td data-label="Flex, ReSTIR on relMSE">0.000488</td><td data-label="Flex, ReSTIR on FLIP">0.0111</td></tr>
+<tr><th scope="row" data-label="spp">4096</th><td data-label="Cycles relMSE">0.000366</td><td data-label="Cycles FLIP">0.00957</td><td data-label="Flex, ReSTIR off relMSE">0.00022</td><td data-label="Flex, ReSTIR off FLIP">0.00741</td><td data-label="Flex, ReSTIR on relMSE">0.000122</td><td data-label="Flex, ReSTIR on FLIP">0.00552</td></tr>
+</tbody>
+</table>
+<h3>Classroom at 16 spp</h3>
+<div class="pair">
+<figure><span class="glow"><img src="img/classroom/equal-samples-flex_restir_on-16.webp" alt="Classroom, Flex (ReSTIR), 16 spp"><img class="shadow" src="glow/img/classroom/equal-samples-flex_restir_on-16.webp" alt=""></span><figcaption>Flex (ReSTIR), 16 spp</figcaption></figure>
+<figure><span class="glow"><img src="img/classroom/equal-samples-cycles-16.webp" alt="Classroom, Cycles, 16 spp"><img class="shadow" src="glow/img/classroom/equal-samples-cycles-16.webp" alt=""></span><figcaption>Cycles, 16 spp</figcaption></figure>
+</div>
+<h3>Cornell box at 16 spp</h3>
+<div class="pair">
+<figure><span class="glow"><img src="img/cornell/equal-samples-flex_restir_on-16.webp" alt="Cornell box, Flex (ReSTIR), 16 spp"><img class="shadow" src="glow/img/cornell/equal-samples-flex_restir_on-16.webp" alt=""></span><figcaption>Flex (ReSTIR), 16 spp</figcaption></figure>
+<figure><span class="glow"><img src="img/cornell/equal-samples-cycles-16.webp" alt="Cornell box, Cycles, 16 spp"><img class="shadow" src="glow/img/cornell/equal-samples-cycles-16.webp" alt=""></span><figcaption>Cycles, 16 spp</figcaption></figure>
+</div>
+<h3 id="features">Feature table</h3>
+<p>Flex cells cite flex-cuda-pt at the pinned commit. Cycles cells quote the Blender 5.2 manual. “Not in the manual” means the pages checked do not mention the feature: <a href="https://docs.blender.org/manual/en/5.2/render/cycles/render_settings/sampling.html">render/<wbr>cycles/<wbr>render_settings/<wbr>sampling.html</a>, <a href="https://docs.blender.org/manual/en/5.2/render/cycles/render_settings/light_paths.html">render/<wbr>cycles/<wbr>render_settings/<wbr>light_paths.html</a>, <a href="https://docs.blender.org/manual/en/5.2/render/cycles/render_settings/performance.html">render/<wbr>cycles/<wbr>render_settings/<wbr>performance.html</a>, <a href="https://docs.blender.org/manual/en/5.2/render/cycles/gpu_rendering.html">render/<wbr>cycles/<wbr>gpu_rendering.html</a>, <a href="https://docs.blender.org/manual/en/5.2/editors/preferences/system.html">editors/<wbr>preferences/<wbr>system.html</a>.</p>
+<table class="stack features">
+<thead><tr><th>Feature</th><th>Flex v0.3.305</th><th>Cycles (Blender 5.2 manual)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Compute backend</th><td data-label="Flex v0.3.305"><p>OptiX on RTX is the default backend; Vulkan traces with ray queries.</p>
+<ul><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/README.md#L7" title="Requires an RTX GPU">flex-cuda-pt@f36daea README.md:7</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1901-L1902" title="(&#x27;VULKAN&#x27;, &#x27;Vulkan&#x27;, &#x27;GPUs with Vulkan ray queries, without denoising&#x27;)">flex-cuda-pt@f36daea src/<wbr>__init__.py:1901-1902</a></li></ul></td><td data-label="Cycles (Blender 5.2 manual)"><p><q>Select either CUDA, OptiX, HIP, oneAPI, or Metal in the Cycles Render Devices user preference.</q> <a href="https://docs.blender.org/manual/en/5.2/render/cycles/gpu_rendering.html">render/<wbr>cycles/<wbr>gpu_rendering.html</a></p></td></tr>
+<tr><th scope="row">Where it renders</th><td data-label="Flex v0.3.305"><p>Flex is a Blender render engine.</p>
+<ul><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/README.md#L19" title="Select Flex as the render engine">flex-cuda-pt@f36daea README.md:19</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1918-L1919" title="def poll(cls, context): return context.engine == Flex.bl_idname">flex-cuda-pt@f36daea src/<wbr>__init__.py:1918-1919</a></li></ul></td><td data-label="Cycles (Blender 5.2 manual)"><p><q>Cycles is Blender’s physically-based path tracer for production rendering.</q> <a href="https://docs.blender.org/manual/en/5.2/render/cycles/index.html">render/<wbr>cycles/<wbr>index.html</a></p></td></tr>
+<tr><th scope="row">Path reuse (ReSTIR PT Enhanced)</th><td data-label="Flex v0.3.305"><p>Paths are reused across pixels and samples in temporal and spatial passes, on by default.</p>
+<ul><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L2001-L2002" title="Reuse paths across pixels and samples with ReSTIR PT Enhanced">flex-cuda-pt@f36daea src/<wbr>__init__.py:2001-2002</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/shaders/renderer.cu#L1748" title="__raygen__temporal()">flex-cuda-pt@f36daea src/<wbr>shaders/<wbr>renderer.cu:1748</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/shaders/renderer.cu#L1796" title="__raygen__spatial()">flex-cuda-pt@f36daea src/<wbr>shaders/<wbr>renderer.cu:1796</a></li></ul></td><td data-label="Cycles (Blender 5.2 manual)"><p>Not in the manual.</p></td></tr>
+<tr><th scope="row">Spatial decorrelation</th><td data-label="Flex v0.3.305"><p>Off by default; biased, it trades correlation artifacts for energy loss.</p>
+<ul><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L2003-L2004" title="&#x27;flex_decorrelation&#x27;: bpy.props.BoolProperty(name=&#x27;Decorrelation&#x27;">flex-cuda-pt@f36daea src/<wbr>__init__.py:2003-2004</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1978" title="Biased: trades correlation artifacts for energy loss">flex-cuda-pt@f36daea src/<wbr>__init__.py:1978</a></li></ul></td><td data-label="Cycles (Blender 5.2 manual)"><p>Not in the manual.</p></td></tr>
+<tr><th scope="row">Max samples</th><td data-label="Flex v0.3.305"><p>Default 1024 paths traced per pixel.</p>
+<ul><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1993-L1994" title="description=&#x27;Paths traced per pixel&#x27;">flex-cuda-pt@f36daea src/<wbr>__init__.py:1993-1994</a></li></ul></td><td data-label="Cycles (Blender 5.2 manual)"><p><q>The number of paths to trace per pixel in the final render.</q> <a href="https://docs.blender.org/manual/en/5.2/render/cycles/render_settings/sampling.html">render/<wbr>cycles/<wbr>render_settings/<wbr>sampling.html</a></p></td></tr>
+<tr><th scope="row">Max bounces</th><td data-label="Flex v0.3.305"><p>Default 16, capped at 16, counting bounces after the surface the camera sees.</p>
+<ul><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1995-L1996" title="description=&#x27;Bounces of a path after the surface the camera sees&#x27;">flex-cuda-pt@f36daea src/<wbr>__init__.py:1995-1996</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1996" title="default=16, min=0, max=16">flex-cuda-pt@f36daea src/<wbr>__init__.py:1996</a></li></ul></td><td data-label="Cycles (Blender 5.2 manual)"><p><q>Maximum number of light bounces.</q> <a href="https://docs.blender.org/manual/en/5.2/render/cycles/render_settings/light_paths.html">render/<wbr>cycles/<wbr>render_settings/<wbr>light_paths.html</a></p></td></tr>
+<tr><th scope="row">Paths per sample</th><td data-label="Flex v0.3.305"><p>Default 1, up to 32; these are the initial ReSTIR candidates.</p>
+<ul><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1997-L1998" title="the initial candidates of ReSTIR">flex-cuda-pt@f36daea src/<wbr>__init__.py:1997-1998</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1998" title="default=1, min=1, max=32">flex-cuda-pt@f36daea src/<wbr>__init__.py:1998</a></li></ul></td><td data-label="Cycles (Blender 5.2 manual)"><p>Not in the manual.</p></td></tr>
+<tr><th scope="row">Denoising</th><td data-label="Flex v0.3.305"><p>Opt-in OptiX temporal denoiser, enabled only on OptiX; on Vulkan the OptiX denoiser calls are stubs, so there is no denoiser.</p>
+<ul><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1923-L1925" title="denoise.active = device() == &#x27;OPTIX&#x27;">flex-cuda-pt@f36daea src/<wbr>__init__.py:1923-1925</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1999-L2000" title="description=&#x27;Denoise the result with the OptiX denoiser&#x27;">flex-cuda-pt@f36daea src/<wbr>__init__.py:1999-2000</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/main.cpp#L62" title="OPTIX_DENOISER_MODEL_KIND_TEMPORAL_AOV">flex-cuda-pt@f36daea src/<wbr>main.cpp:62</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/vulkan/optix_stubs.h#L3" title="the denoiser is OptiX&#x27;s alone">flex-cuda-pt@f36daea src/<wbr>vulkan/<wbr>optix_stubs.h:3</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/vulkan/optix_stubs.h#L53" title="return OPTIX_ERROR_NOT_SUPPORTED;">flex-cuda-pt@f36daea src/<wbr>vulkan/<wbr>optix_stubs.h:53</a></li><li><code>git grep <span class="flag">-n</span> <span class="flag">-i</span> denois f36daea <span class="flag">--</span> src/<wbr>vulkan</code> gives lines 3, 47, 48, 49, 52, 55, 59 and 60, all in optix_stubs.h</li></ul></td><td data-label="Cycles (Blender 5.2 manual)"><p><q>Uses NVIDIA’s OptiX AI denoiser.</q> <a href="https://docs.blender.org/manual/en/5.2/render/cycles/render_settings/sampling.html">render/<wbr>cycles/<wbr>render_settings/<wbr>sampling.html</a></p></td></tr>
+<tr><th scope="row">Camera types</th><td data-label="Flex v0.3.305"><p>Perspective and orthographic cameras. Depth of field applies to perspective cameras only.</p>
+<ul><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/README.md#L19-L20" title="through perspective cameras">flex-cuda-pt@f36daea README.md:19-20</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1264" title="camera.data.type != &#x27;PERSP&#x27;">flex-cuda-pt@f36daea src/<wbr>__init__.py:1264</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1817" title="ortho = projection[3][3] == 1">flex-cuda-pt@f36daea src/<wbr>__init__.py:1817</a></li></ul></td><td data-label="Cycles (Blender 5.2 manual)"><p><q>This type covers a variety of panoramic projections.</q> <a href="https://docs.blender.org/manual/en/5.2/render/cameras.html">render/<wbr>cameras.html</a></p></td></tr>
+<tr><th scope="row">Depth of field</th><td data-label="Flex v0.3.305"><p>A thin lens with f-stop, blades, rotation, anamorphic ratio and focus object.</p>
+<ul><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1263-L1275" title="def lens(camera):">flex-cuda-pt@f36daea src/<wbr>__init__.py:1263-1275</a></li></ul></td><td data-label="Cycles (Blender 5.2 manual)"><p><q>F-Stop ratio that defines the amount of blurring.</q> <a href="https://docs.blender.org/manual/en/5.2/render/cameras.html">render/<wbr>cameras.html</a></p></td></tr>
+<tr><th scope="row">Light types</th><td data-label="Flex v0.3.305"><p>Point and spot lights become sphere emitters, area and sun lights become disks, and line 1646 sets every light&#x27;s radiance.</p>
+<ul><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1656" title="if light.type == &#x27;SPOT&#x27;:">flex-cuda-pt@f36daea src/<wbr>__init__.py:1656</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1629" title="if light.type == &#x27;AREA&#x27;:">flex-cuda-pt@f36daea src/<wbr>__init__.py:1629</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1635" title="elif light.type == &#x27;SUN&#x27;:">flex-cuda-pt@f36daea src/<wbr>__init__.py:1635</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1637" title="else: bmesh.ops.create_icosphere(bm, subdivisions=3, radius=radius)">flex-cuda-pt@f36daea src/<wbr>__init__.py:1637</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1647" title="* (SUN_DISTANCE ** 2 if light.type == &#x27;SUN&#x27; else 1 / math.pi) / area">flex-cuda-pt@f36daea src/<wbr>__init__.py:1647</a></li></ul></td><td data-label="Cycles (Blender 5.2 manual)"><p><q>The point light is an omnidirectional point of light, that is, a point radiating the same amount of light in all directions.</q> <a href="https://docs.blender.org/manual/en/5.2/render/lights/light_object.html">render/<wbr>lights/<wbr>light_object.html</a></p></td></tr>
+<tr><th scope="row">Principled BSDF inputs</th><td data-label="Flex v0.3.305"><p>Reads specular IOR level, specular tint and coat weight from the Principled BSDF.</p>
+<ul><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L111-L112" title="SHADERS = {&#x27;BSDF_PRINCIPLED&#x27;">flex-cuda-pt@f36daea src/<wbr>__init__.py:111-112</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1158" title="get(&#x27;Specular IOR Level&#x27;, 0.5)">flex-cuda-pt@f36daea src/<wbr>__init__.py:1158</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1158" title="get(&#x27;Specular Tint&#x27;, 1)">flex-cuda-pt@f36daea src/<wbr>__init__.py:1158</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1184" title="weight = get(&#x27;Coat Weight&#x27;)">flex-cuda-pt@f36daea src/<wbr>__init__.py:1184</a></li></ul></td><td data-label="Cycles (Blender 5.2 manual)"><p><q>that combines multiple layers into a single easy to use node.</q> <a href="https://docs.blender.org/manual/en/5.2/render/shader_nodes/shader/principled.html">render/<wbr>shader_nodes/<wbr>shader/<wbr>principled.html</a></p></td></tr>
+<tr><th scope="row">Principled inputs</th><td data-label="Flex v0.3.305"><p>Sheen and anisotropy are mapped from the Principled BSDF. Subsurface scattering enters as a medium. Thin film is not implemented; vendored Slang headers excluded.</p>
+<ul><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L93" title="&#x27;SHEEN&#x27;: lambda color: color">flex-cuda-pt@f36daea src/<wbr>__init__.py:93</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L94" title="&#x27;ANISOTROPIC&#x27;: lambda anisotropy: anisotropy}">flex-cuda-pt@f36daea src/<wbr>__init__.py:94</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1142" title="Subsurface scattering as the medium its share transmitted enters">flex-cuda-pt@f36daea src/<wbr>__init__.py:1142</a></li><li><code>git grep <span class="flag">-i</span> <span class="flag">-E</span> &#x27;thin.?film&#x27; f36daea <span class="flag">--</span> src &#x27;:!src/<wbr>shaders/<wbr>flexkernels/<wbr>slang-*&#x27;</code> gives no matches</li></ul></td><td data-label="Cycles (Blender 5.2 manual)"><p><q>Random walk method optimized for skin rendering.</q> <a href="https://docs.blender.org/manual/en/5.2/render/shader_nodes/shader/principled.html">render/<wbr>shader_nodes/<wbr>shader/<wbr>principled.html</a></p><p><q>Anisotropic rotation from 0.0 to 1.0</q> <a href="https://docs.blender.org/manual/en/5.2/render/shader_nodes/shader/principled.html">render/<wbr>shader_nodes/<wbr>shader/<wbr>principled.html</a></p><p><q>Thin Film simulates the effect of interference in a thin film sitting on top of the material.</q> <a href="https://docs.blender.org/manual/en/5.2/render/shader_nodes/shader/principled.html">render/<wbr>shader_nodes/<wbr>shader/<wbr>principled.html</a></p></td></tr>
+<tr><th scope="row">Microfacet model</th><td data-label="Flex v0.3.305"><p>GGX visible-normal sampling, with Smith G1 masking.</p>
+<ul><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/shaders/flexkernels/pathtracer.cuh#L341" title="__device__ float smithG1(float alpha_1, float n_dot_x_0)">flex-cuda-pt@f36daea src/<wbr>shaders/<wbr>flexkernels/<wbr>pathtracer.cuh:341</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/shaders/flexkernels/pathtracer.cuh#L350" title="__device__ float G1(float alpha_2, float n_dot_x_1)">flex-cuda-pt@f36daea src/<wbr>shaders/<wbr>flexkernels/<wbr>pathtracer.cuh:350</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/shaders/flexkernels/pathtracer.cuh#L386" title="sampleGGXVNDF(float3  Ve_0">flex-cuda-pt@f36daea src/<wbr>shaders/<wbr>flexkernels/<wbr>pathtracer.cuh:386</a></li></ul></td><td data-label="Cycles (Blender 5.2 manual)"><p><q>Microfacet distribution to use.</q> <a href="https://docs.blender.org/manual/en/5.2/render/shader_nodes/shader/principled.html">render/<wbr>shader_nodes/<wbr>shader/<wbr>principled.html</a></p><p><q>Takes multiple scattering events between microfacets into account.</q> <a href="https://docs.blender.org/manual/en/5.2/render/shader_nodes/shader/principled.html">render/<wbr>shader_nodes/<wbr>shader/<wbr>principled.html</a></p></td></tr>
+<tr><th scope="row">Volumes</th><td data-label="Flex v0.3.305"><p>Volume scatter and extinction coefficients are homogeneous.</p>
+<ul><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/shaders/renderer.cu#L1026-L1027" title="Scattering and extinction coefficients of a homogeneous medium">flex-cuda-pt@f36daea src/<wbr>shaders/<wbr>renderer.cu:1026-1027</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/shaders/renderer.cu#L1174" title="throughput = exponential((medium.scatter - medium.extinction) * distance);">flex-cuda-pt@f36daea src/<wbr>shaders/<wbr>renderer.cu:1174</a></li></ul></td><td data-label="Cycles (Blender 5.2 manual)"><p><q>The Volume Scatter node allows light to be scattered as it passes through the volume.</q> <a href="https://docs.blender.org/manual/en/5.2/render/shader_nodes/shader/volume_scatter.html">render/<wbr>shader_nodes/<wbr>shader/<wbr>volume_scatter.html</a></p></td></tr>
+<tr><th scope="row">Textures</th><td data-label="Flex v0.3.305"><p>Image and environment textures, plus procedural noise, white noise, gradient, checker, wave, voronoi, magic and brick.</p>
+<ul><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1002" title="if node.type == &#x27;TEX_ENVIRONMENT&#x27;:">flex-cuda-pt@f36daea src/<wbr>__init__.py:1002</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1035" title="&#x27;TEX_IMAGE&#x27;: image,">flex-cuda-pt@f36daea src/<wbr>__init__.py:1035</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1076-L1077" title="&#x27;TEX_NOISE&#x27;: noise, &#x27;TEX_WHITE_NOISE&#x27;: white_noise">flex-cuda-pt@f36daea src/<wbr>__init__.py:1076-1077</a></li></ul></td><td data-label="Cycles (Blender 5.2 manual)"><p><q>Used for applying an image as a texture.</q> <a href="https://docs.blender.org/manual/en/5.2/render/shader_nodes/textures/image.html">render/<wbr>shader_nodes/<wbr>textures/<wbr>image.html</a></p><p>The texture index lists Brick, Checker, Gradient, Magic, Noise, Voronoi, Wave and White Noise. <a href="https://docs.blender.org/manual/en/5.2/render/shader_nodes/textures/index.html">render/<wbr>shader_nodes/<wbr>textures/<wbr>index.html</a></p></td></tr>
+<tr><th scope="row">Hair and curves</th><td data-label="Flex v0.3.305"><p>Principled hair renders as an approximation, a diffuse of its color. Curves nodes map RGB, vector and float curves; vendored Slang headers excluded.</p>
+<ul><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1126" title="Principled hair renders as a diffuse of its color">flex-cuda-pt@f36daea src/<wbr>__init__.py:1126</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1129" title="if node.type == &#x27;BSDF_HAIR_PRINCIPLED&#x27; and node.parametrization != &#x27;COLOR&#x27;:">flex-cuda-pt@f36daea src/<wbr>__init__.py:1129</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L968" title="Of an RGB, vector or float curves node">flex-cuda-pt@f36daea src/<wbr>__init__.py:968</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1050" title="&#x27;CURVE_RGB&#x27;: curves, &#x27;CURVE_VEC&#x27;: curves, &#x27;CURVE_FLOAT&#x27;: curves">flex-cuda-pt@f36daea src/<wbr>__init__.py:1050</a></li></ul></td><td data-label="Cycles (Blender 5.2 manual)"><p><q>Controls how curves (such as hair strands) are represented during rendering.</q> <a href="https://docs.blender.org/manual/en/5.2/render/cycles/render_settings/hair.html">render/<wbr>cycles/<wbr>render_settings/<wbr>hair.html</a></p></td></tr>
+<tr><th scope="row">Motion blur</th><td data-label="Flex v0.3.305"><p>Flex has no motion-blur setting or code; vendored Slang headers excluded.</p>
+<ul><li><code>git grep <span class="flag">-I</span> <span class="flag">-i</span> <span class="flag">-E</span> &#x27;motion.?blur|<wbr>shutter&#x27; f36daea <span class="flag">--</span> src &#x27;:!src/<wbr>shaders/<wbr>flexkernels/<wbr>slang-*&#x27;</code> gives no matches</li></ul></td><td data-label="Cycles (Blender 5.2 manual)"><p>The Motion Blur page names the panel, Render ‣ Motion Blur, and gives no step to enable it. <a href="https://docs.blender.org/manual/en/5.2/render/cycles/render_settings/motion_blur.html">render/<wbr>cycles/<wbr>render_settings/<wbr>motion_blur.html</a></p></td></tr>
+<tr><th scope="row">Sample reuse across views</th><td data-label="Flex v0.3.305"><p>Opt-in Reuse Samples, off by default, with camera-jump limits.</p>
+<ul><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L2008-L2009" title="&#x27;flex_reuse&#x27;: bpy.props.BoolProperty(name=&#x27;Reuse Samples&#x27;">flex-cuda-pt@f36daea src/<wbr>__init__.py:2008-2009</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L2009-L2014" title="&#x27;flex_jump_distance&#x27;: bpy.props.FloatProperty(name=&#x27;Distance&#x27;">flex-cuda-pt@f36daea src/<wbr>__init__.py:2009-2014</a></li></ul></td><td data-label="Cycles (Blender 5.2 manual)"><p>Not in the manual.</p></td></tr>
+<tr><th scope="row">Persistent data</th><td data-label="Flex v0.3.305"><p>Flex sets Blender&#x27;s persistent-data switch while it renders, and sets it back from the value it saved.</p>
+<ul><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L2026" title="users[scene.name], scene.render.use_persistent_data = scene.render.use_persistent_data, True">flex-cuda-pt@f36daea src/<wbr>__init__.py:2026</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L2029" title="if scene.name in users: scene.render.use_persistent_data = users.pop(scene.name)">flex-cuda-pt@f36daea src/<wbr>__init__.py:2029</a></li></ul></td><td data-label="Cycles (Blender 5.2 manual)"><p><q>Keep render data in memory after rendering for faster re-renders and animation renders</q> <a href="https://docs.blender.org/manual/en/5.2/render/cycles/render_settings/performance.html">render/<wbr>cycles/<wbr>render_settings/<wbr>performance.html</a></p></td></tr>
+<tr><th scope="row">Baked material graphs</th><td data-label="Flex v0.3.305"><p>Material graph units are baked over the object&#x27;s UVs into textures that the render reads.</p>
+<ul><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L254" title="class Bake:  # Texture the bake pass fills with a unit&#x27;s value">flex-cuda-pt@f36daea src/<wbr>__init__.py:254</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L310" title="as a unit baked over its object&#x27;s UVs">flex-cuda-pt@f36daea src/<wbr>__init__.py:310</a></li></ul></td><td data-label="Cycles (Blender 5.2 manual)"><p><q>Cycles shaders and lighting can be baked to image textures.</q> <a href="https://docs.blender.org/manual/en/5.2/render/baking.html">render/<wbr>baking.html</a></p></td></tr>
+</tbody>
+</table>
+<h3>Notes</h3>
+<p>src/__init__.py has no POINT light branch. Its quoted &#x27;POINT&#x27; strings are at lines 783, 1595 and 1941, and no line compares a light type.</p>
+<ul><li><code>git grep <span class="flag">-n</span> <span class="flag">-i</span> &quot;&#x27;point&#x27;&quot; f36daea <span class="flag">--</span> src/<wbr>__init__.py</code> gives lines 783, 1595 and 1941 only</li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L783" title="(&#x27;POINT&#x27;, &#x27;VECTOR&#x27;, &#x27;NORMAL&#x27;)">flex-cuda-pt@f36daea src/<wbr>__init__.py:783</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1595" title="attribute.domain == &#x27;POINT&#x27;">flex-cuda-pt@f36daea src/<wbr>__init__.py:1595</a></li></ul>
+<p>src/test.py, the end-to-end test run by make test, creates POINT lights at lines 59, 382 and 1326.</p>
+<ul><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/test.py#L1" title="End-to-end test, run by make test">flex-cuda-pt@f36daea src/<wbr>test.py:1</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/test.py#L59" title="bpy.data.lights.new(&#x27;light&#x27;, &#x27;POINT&#x27;)">flex-cuda-pt@f36daea src/<wbr>test.py:59</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/test.py#L382" title="bpy.data.lights.new(&#x27;bright&#x27;, &#x27;POINT&#x27;)">flex-cuda-pt@f36daea src/<wbr>test.py:382</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/test.py#L1326" title="bpy.data.lights.new(&#x27;light&#x27;, &#x27;POINT&#x27;)">flex-cuda-pt@f36daea src/<wbr>test.py:1326</a></li></ul>
+<p>Point and spot lights reach the else branch at line 1637, which makes an icosphere with radius max(shadow_soft_size, 0.01).</p>
+<ul><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1628" title="radius = max(light.shadow_soft_size, 0.01)">flex-cuda-pt@f36daea src/<wbr>__init__.py:1628</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1637" title="else: bmesh.ops.create_icosphere(bm, subdivisions=3, radius=radius)">flex-cuda-pt@f36daea src/<wbr>__init__.py:1637</a></li></ul>
+<p>Spot lights are icosphere emitters like point lights. The spot cone shapes the emitted direction and is not geometry. Area lights get a back disk. Every light&#x27;s faces are set to material index 1 at line 1633; only faces with index 0 emit.</p>
+<ul><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1654" title="Spot cone and area spread on the direction emitted">flex-cuda-pt@f36daea src/<wbr>__init__.py:1654</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1632" title="disk(bm, sides, *size, 1e-3)">flex-cuda-pt@f36daea src/<wbr>__init__.py:1632</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1633" title="for face in bm.faces: face.material_index = 1">flex-cuda-pt@f36daea src/<wbr>__init__.py:1633</a></li></ul>
+<p>Radiance is energy over emitter area, times SUN_DISTANCE squared for sun and 1/π for other lights. Emitter faces are those with material index 0.</p>
+<ul><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1642" title="area = sum(face.calc_area() for face in bm.faces if not face.material_index)">flex-cuda-pt@f36daea src/<wbr>__init__.py:1642</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/__init__.py#L1647" title="* (SUN_DISTANCE ** 2 if light.type == &#x27;SUN&#x27; else 1 / math.pi) / area">flex-cuda-pt@f36daea src/<wbr>__init__.py:1647</a></li></ul>
+<p>renderer.cu mentions motion on three lines. Line 412 is a comment on fractal Brownian motion noise. Lines 1577 and 1722 are comments on temporal reprojection and denoiser guides. Flex implements no motion blur.</p>
+<ul><li><code>git grep <span class="flag">-n</span> <span class="flag">-i</span> motion f36daea <span class="flag">--</span> src/<wbr>shaders/<wbr>renderer.cu</code> gives lines 412, 1577 and 1722 only</li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/shaders/renderer.cu#L412" title="fractal Brownian motion normalized or not">flex-cuda-pt@f36daea src/<wbr>shaders/<wbr>renderer.cu:412</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/shaders/renderer.cu#L1577" title="Backprojection of the camera motion">flex-cuda-pt@f36daea src/<wbr>shaders/<wbr>renderer.cu:1577</a></li><li><a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/shaders/renderer.cu#L1722" title="motion of what the pixel sees since the frame last denoised">flex-cuda-pt@f36daea src/<wbr>shaders/<wbr>renderer.cu:1722</a></li></ul>
+<h3>Methodology</h3>
+<dl>
+<dt>Results generated</dt><dd>2000-01-01T00:00:00Z</dd>
+<dt>Hardware</dt><dd>Test GPU; driver 000.00; CUDA 00.0; OptiX Test OptiX device; CPU Test CPU; 32 GB RAM; Test OS</dd>
+<dt>Power A1</dt><dd>Test profile C; limit 100 W</dd>
+<dt>Power S1-classroom-1</dt><dd>Test profile A; limit 300 W</dd>
+<dt>Power S1-classroom-2</dt><dd>Test profile A; limit 300 W</dd>
+<dt>Power S1-cornell-1</dt><dd>Test profile A; limit 300 W</dd>
+<dt>Power S1-cornell-2</dt><dd>Test profile A; limit 300 W</dd>
+<dt>Power T1</dt><dd>Test profile A; limit 300 W</dd>
+<dt>Power T2</dt><dd>Test profile B; limit 200 W</dd>
+<dt>Power note</dt><dd>Test note.</dd>
+<dt>Flex</dt><dd>v0.3.305; backend OPTIX</dd>
+<dt>Flex commit</dt><dd><a href="https://github.com/arbobendik/flex-cuda-pt/commit/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1">f36daea</a></dd>
+<dt>Flex zip sha256</dt><dd><code title="ba6fa34fcdcd902f310689b4466d80cfef59b49d6175aceb49616246112eb138">ba6fa34fcdcd</code></dd>
+<dt>Flex flexkernels tree</dt><dd><code title="e5bb605fed42c33226523a45e9dd3ea24cc28c9d">e5bb605fed42</code></dd>
+<dt>Flex settings</dt><dd></dd>
+<dt>Flex modes</dt><dd>flex_restir_off (flex_restir False); flex_restir_on (flex_restir True)</dd>
+<dt>Blender</dt><dd>5.2.2</dd>
+<dt>Cycles settings</dt><dd></dd>
+<dt>Bounces</dt><dd>identity: flex_bounces = Cycles max_bounces = 16</dd>
+<dt>Headline</dt><dd>32 spp</dd>
+<dt>Timing</dt><dd>median over holds, ABBA order</dd>
+<dt>Warm time</dt><dd>Test warm definition.</dd>
+<dt>First render</dt><dd>Test first-render definition.</dd>
+<dt>Throughput</dt><dd>Test throughput definition.</dd>
+<dt>Time to target</dt><dd>log–log interpolation in relMSE and warm time between the two sweep points that bracket the target; a curve that does not reach the target is not extrapolated</dd>
+</dl><h3>Classroom</h3>
+<dl>
+<dt>Resolution</dt><dd>1280 × 720</dd>
+<dt>sha256</dt><dd><code title="fe2e640ebd7a8c3df08f656bd0c956068964d34e9bfcd2ca5e41ea66fa216132">fe2e640ebd7a</code></dd>
+<dt>Substitutions</dt><dd>keyed cycles.seed removed; translucent → diffuse; displacement unlinked</dd>
+<dt>Reference</dt><dd>16384 spp in 4 chunks</dd>
+<dt>Equal time</dt><dd>budget 1.80 s; Cycles time limit 1.73 s; actual Flex (ReSTIR) 1.80 s at 24 spp, Cycles 1.74 s</dd>
+</dl>
+<h3>Cornell box</h3>
+<dl>
+<dt>Resolution</dt><dd>1280 × 800</dd>
+<dt>sha256</dt><dd><code title="5d2392cbd61b5bfacb8577509ff7f980167e04a732d6a66c66acb98d7e8e5c12">5d2392cbd61b</code></dd>
+<dt>Substitutions</dt><dd></dd>
+<dt>Reference</dt><dd>16384 spp in 4 chunks</dd>
+</dl>
+<h3>material baking showcase</h3>
+<dl>
+<dt>Resolution</dt><dd>2560 × 1600</dd>
+<dt>sha256</dt><dd><code title="5d2392cbd61b5bfacb8577509ff7f980167e04a732d6a66c66acb98d7e8e5c12">5d2392cbd61b</code></dd>
+<dt>Substitutions</dt><dd></dd>
+<dt>Reference</dt><dd>16384 spp in 4 chunks</dd>
+</dl>
+
+</section>
+</div>
+<div class="band" id="license">
+<section>
+<h2 class="typed">License</h2>
+<p>Flex is licensed under the GNU General Public License v3.0. <a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/LICENSE.txt">LICENSE.txt</a></p>
+</section>
+</div>
+<div class="band" id="source">
+<section>
+<h2 class="typed">Source</h2>
+<p><a href="https://github.com/arbobendik/FlexCudaPT">FlexCudaPT</a>: The Blender add-on and renderer: scene and material export, OptiX and Vulkan, and the ReSTIR integration.</p>
+<p><a href="https://github.com/arbobendik/FlexKernels">FlexKernels</a>: The path-tracing kernels shared by FlexCudaPT and FlexLight, generated with Slang for CUDA, Vulkan and WGSL.</p>
+</section>
+</div>
+<div class="band" id="ai-usage">
+<section>
+<h2 class="typed">AI usage</h2>
+<blockquote><p>In FlexCudaPT, the rendering kernel, including the BSDF system and ReSTIR, is my own work from FlexLight. AI was used only for its closely guided, mechanical WGSL-to-Slang transpilation and for most of the Blender integration.</p></blockquote>
+<p class="note">Bendik Arbogast, course proposal</p>
+</section>
+</div>
+<div class="band" id="attribution">
+<section>
+<h2 class="typed">Attribution</h2>
+<dl>
+<dt>Classroom</dt><dd>Test Author; CC0-1.0; <a href="https://example.com/classroom">https://example.com/<wbr>classroom</a></dd>
+<dt>Cornell box</dt><dd>Cornell box author; unknown; <a href="https://example.com/cornell">https://example.com/<wbr>cornell</a></dd>
+<dt>Flex</dt><dd>GPL-3.0-or-later; maintainer Bendik Arbogast (<a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/blender_manifest.toml#L6" title="maintainer = &quot;Bendik Arbogast&quot;">flex-cuda-pt@f36daea src/<wbr>blender_manifest.toml:6</a>, <a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/src/blender_manifest.toml#L9" title="license = [&quot;SPDX:GPL-3.0-or-later&quot;]">flex-cuda-pt@f36daea src/<wbr>blender_manifest.toml:9</a>)</dd>
+<dt>Blender</dt><dd>5.2.2; GNU General Public License (GPL) (<a href="https://docs.blender.org/manual/en/5.2/getting_started/about/license.html">About Free Software and the GPL</a>)</dd>
+</dl>
+</section>
+</div>
+<div id="dsgvo">
+<a href="../?page=datenschutzerklaerung">Datenschutzerklärung</a>
+<a href="../?page=impressum">Impressum</a>
+</div>
+</main>
+<script>
+(() => {
+  const TYPING_START = 400;
+  const TYPING_INTERVAL = 100;
+  // Reduced motion shows the headings as written.
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  // Each heading is emptied and typed out once it scrolls into view. The text stays available to assistive tech.
+  const typeHeader = (element) => {
+    const header = element.textContent;
+    element.ariaLabel = header;
+    element.textContent = "";
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries[0].isIntersecting) return;
+      observer.disconnect();
+      for (let i = 0; i < header.length; i++) {
+        setTimeout(() => {
+          element.textContent += "_";
+        }, TYPING_START + TYPING_INTERVAL * i);
+        setTimeout(() => {
+          element.textContent = header.slice(0, i + 1);
+        }, TYPING_START + TYPING_INTERVAL * i + 50 + Math.random() * 50);
+      }
+    });
+    observer.observe(element);
+  };
+
+  document.querySelectorAll(".typed").forEach(typeHeader);
+})();
+
+for (const box of document.querySelectorAll('.compare')) {
+  const handle = box.querySelector('.handle');
+  const set = (percent) => {
+    const value = Math.round(Math.min(100, Math.max(0, percent)));
+    box.style.setProperty('--split', value + '%');
+    handle.setAttribute('aria-valuenow', value);
+  };
+  const fromPointer = (event) => {
+    const rect = box.getBoundingClientRect();
+    set((event.clientX - rect.left) / rect.width * 100);
+  };
+  box.addEventListener('pointerdown', (event) => {
+    box.setPointerCapture(event.pointerId);
+    fromPointer(event);
+  });
+  box.addEventListener('pointermove', (event) => {
+    if (box.hasPointerCapture(event.pointerId)) fromPointer(event);
+  });
+  handle.addEventListener('keydown', (event) => {
+    const step = event.shiftKey ? 10 : 1;
+    const moves = { ArrowLeft: -step, ArrowRight: step };
+    if (event.key in moves) {
+      set(Number(handle.getAttribute('aria-valuenow')) + moves[event.key]);
+      event.preventDefault();
+    }
+  });
+}
+
+(() => {
+  const root = document.documentElement;
+  const icon = document.getElementById("themeIcon");
+  const show = () => {
+    const dark = (root.dataset.theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+    icon.src = dark ? "icons/sun.webp" : "icons/moon.webp";
+  };
+  show();
+  document.getElementById("theme").addEventListener("click", () => {
+    const dark = root.dataset.theme === "dark" || (!root.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+    root.dataset.theme = dark ? "light" : "dark";
+    show();
+  });
+})();
+
+</script>

@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flex vs Cycles</title>
+<link rel="icon" href="favicon.ico">
+<style>
+@font-face {
+  font-family: Roboto;
+  src: local(Roboto), url(fonts/roboto-site.woff2) format("woff2");
+  font-weight: 100 900;
+  font-stretch: 75% 100%;
+  font-display: swap;
+}
+:root {
+  color-scheme: light dark;
+  --font: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --base: #bdd6dd;
+  --tone: #c4f1ff;
+  --light: #f2fdff;
+  --shadow-dark: #73858a;
+  --menu: #bdd6dd80;
+  --text: #333;
+  --name: #282828;
+  --rule: #73858a;
+  --focus: #0072B2;
+  --series-flex: #0072B2;
+  --series-cycles: #B34A00;
+  --series-restir-on: #00805E;
+  --label-flex: #00559A;
+  --label-cycles: #7F3900;
+  --label-restir-on: #00664B;
+  background-color: var(--tone);
+  font-family: var(--font);
+  font-size: clamp(14px, 2vh, 50px);
+  line-height: 1.5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --base: #111;
+    --tone: #0e0222;
+    --light: #2b1258;
+    --shadow-dark: #2e2e3f;
+    --text: #aaa;
+    --name: #ccc;
+    --rule: #666;
+    --focus: #56B4E9;
+    --series-flex: #56B4E9;
+    --series-cycles: #E69F00;
+    --series-restir-on: #009E73;
+    --label-flex: #56B4E9;
+    --label-cycles: #E69F00;
+    --label-restir-on: #009E73;
+    --menu: #1114;
+  }
+}
+:root[data-theme="dark"] {
+  --base: #111;
+  --tone: #0e0222;
+  --light: #2b1258;
+  --shadow-dark: #2e2e3f;
+  --text: #aaa;
+  --name: #ccc;
+  --rule: #666;
+  --focus: #56B4E9;
+  --series-flex: #56B4E9;
+  --series-cycles: #E69F00;
+  --series-restir-on: #009E73;
+  --label-flex: #56B4E9;
+  --label-cycles: #E69F00;
+  --label-restir-on: #009E73;
+  --menu: #1114;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; color: var(--text); overflow-wrap: break-word; }
+.menuBackground { position: fixed; top: 0; left: 0; width: 100%; height: 5rem; z-index: 1; background-color: var(--menu); backdrop-filter: blur(1.5vmin); -webkit-backdrop-filter: blur(1.5vmin); }
+.menu { position: fixed; top: 0; left: 0; right: 0; height: 5rem; z-index: 2; }
+.menu > * { position: absolute; }
+#name { left: 11rem; top: 1.5rem; text-align: left; text-decoration: none; text-shadow: none; }
+#name p { color: var(--name); font-weight: 450; line-height: 1; margin: 0; text-shadow: none; }
+#name > #familyName { margin-left: .75rem; }
+.menu nav { right: 3rem; top: 1rem; line-height: 3rem; }
+.menu nav a { margin-left: 1rem; color: var(--name); text-decoration: none; text-shadow: none; }
+/* like the gallery's images: rounded, glowing in its own color and growing a little when hovered */
+.button { --glow: #aaa; top: 1rem; width: 3rem; height: 3rem; display: grid; justify-content: center; align-items: center; overflow: hidden; border: none; border-radius: .25rem; padding: 0; cursor: pointer; background-color: var(--glow); box-shadow: 0 0 .75rem var(--glow); transition: transform .3s ease-in-out; }
+.button:hover { transform: scale(1.06); }
+.button img { width: 2rem; }
+#theme { left: 1rem; }
+.github { --glow: #000; left: 5rem; }
+.github img { width: 3rem; }
+html { scroll-padding-top: 5rem; }
+@media (max-width: 62.5rem), (pointer: coarse) { .menu nav { display: none; } }
+.band { padding: 0; }
+.band > :not(.subsection) { padding: 0 2.5% 0 10%; }
+@media (max-width: 62.5rem), (max-aspect-ratio: 143/100) {
+  .band > :not(.subsection) { padding: 0 10%; }
+}
+.subsection { display: flex; align-items: center; gap: 4rem; padding: max(5vh, min(10vh, 30vh - 20vw)) 10% 10vh; min-height: 40vmin; }
+.subsection > .text { flex: none; width: calc(100% - 4rem - min(35rem, 80vmin)); }
+.parity { font-size: clamp(2rem, 4.5vw, 3.5rem); line-height: 1.1; letter-spacing: normal; margin: 0 0 1rem; }
+.subline { font-size: 1.25em; }
+.subsection > .text:only-child { width: min(max(80vmin, 45vw), 45rem); }
+.wrap > .band:first-child > :first-child { padding-top: 7.5rem; }
+.subsection h2 { margin: .83em 0; }
+.subsection .comparison { margin-bottom: 0; }
+.subsection > .gallery { flex: none; width: 35rem; max-width: min(35rem, 80vmin); }
+.band:nth-child(even) > .subsection { flex-direction: row-reverse; }
+.subsection.flip { flex-direction: row-reverse; }
+.scene > .subsection { padding: 1rem 0; min-height: 0; }
+.subsection > .pair { flex: 1 1 20rem; }
+@media (max-width: 62.5rem), (max-aspect-ratio: 143/100) {
+  .subsection, .band:nth-child(even) > .subsection { flex-direction: column; gap: 2rem; padding-left: 0; padding-right: 0; }
+  .subsection > .text, .subsection > .gallery { flex: none; width: max(80vmin, 45vw); max-width: none; }
+}
+.wrap { margin: 0; overflow-x: clip; }
+a { color: var(--text); text-decoration: underline; text-underline-offset: .15em; }
+a:focus-visible, .handle:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+h1, h2, h3 { color: var(--text); line-height: 1.2; text-wrap: balance; }
+h1 { font-size: min(14vmin, 13vw); font-weight: 700; letter-spacing: .7vh; line-height: 1.2; margin: 5vh 0; }
+h2 { font-size: 1.5em; font-weight: 700; margin: 2.5rem 0 1rem; }
+h3 { font-size: 1em; font-weight: 500; margin: 1.5rem 0 .5rem; }
+p { margin: 0 0 1rem; font-weight: 450; }
+h1, h2, h3, p, li, a { text-shadow: calc(var(--sx, 0) * -.5rem) calc(var(--sy, 0) * -.5rem) 2.5rem var(--light), calc(var(--sx, 0) * .5rem) calc(var(--sy, 0) * .5rem) 2.5rem var(--shadow-dark); }
+.note { font-size: .9375rem; margin-bottom: .5rem; }
+#dsgvo { max-width: 90vmin; margin: 3rem auto 0; padding: 0 max(16px, 6vmin); font-size: .75rem; text-align: right; }
+#dsgvo a { margin-left: 1rem; }
+.meta { font-size: .9375rem; margin-bottom: .4rem; }
+.scene { margin-top: 2.5rem; }
+.comparison { margin-bottom: 1.5rem; }
+.caption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .25rem 1rem; margin-bottom: .5rem; }
+.caption b { font-size: 1.35rem; margin-left: .25rem; }
+.side-flex { color: var(--label-flex); }
+.side-cycles { color: var(--label-cycles); }
+.compare { position: relative; margin: 0; overflow: hidden; touch-action: pan-y; user-select: none; --split: 50%; box-shadow: 0 0 1.5rem .25rem var(--shadow-dark); }
+.compare img { display: block; width: 100%; height: auto; }
+.compare .flex { position: absolute; top: 0; left: 0; clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+.compare .handle { position: absolute; top: 0; bottom: 0; left: var(--split); width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 0 1px #111; cursor: ew-resize; }
+.compare .handle::after { content: ""; position: absolute; top: 50%; left: 50%; width: 1.75rem; height: 1.75rem; margin: -.875rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #111, 0 0 8px rgba(0, 0, 0, .5); }
+.compare .badge { position: absolute; top: .5rem; z-index: 1; padding: .15rem .5rem; font-size: .9375rem; background: var(--base); color: var(--text); }
+.compare .badge-flex { left: .5rem; }
+.compare .badge-cycles { right: .5rem; }
+.pair { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+@media (min-width: 640px) { .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pair figure { margin: 0; }
+/* A's glow: a pre-blurred copy behind the image, outside its frame; the visible image is untouched */
+.glow { display: block; position: relative; isolation: isolate; }
+.glow > img { display: block; width: 100%; height: auto; }
+.glow > img:first-child { border-radius: .25rem; }
+.glow > .shadow { z-index: -1; position: absolute; top: -21%; left: -21%; width: 142%; }
+.pair img { display: block; width: 100%; height: auto; }
+.outlined { position: relative; margin: 0; }
+.outlined > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.outlined svg { filter: drop-shadow(0 0 2px #111); }
+.outlined rect { fill: none; stroke: #fff; }
+.outlined text { fill: #fff; font-weight: 700; }
+@media (min-width: 40rem) { .cutouts .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.band > .cutouts { box-sizing: border-box; width: max(80vmin, 45vw); max-width: 100%; margin: 0 auto 10vh; padding: 0; }
+.pair figcaption { position: relative; z-index: 1; display: inline-block; background: var(--base); border-radius: .25rem; padding: .15rem .4rem; font-variant-numeric: tabular-nums; }
+.chart { margin: 0; min-width: 0; }
+.flag { white-space: nowrap; }
+table { width: 100%; border-collapse: collapse; font-size: .9375rem; font-variant-numeric: tabular-nums; margin-bottom: 1.5rem; }
+caption { text-align: left; margin-bottom: .5rem; }
+th, td { border-bottom: 1px solid var(--rule); padding: .4rem .5rem; text-align: left; vertical-align: top; }
+table.features td { overflow-wrap: anywhere; }
+th { font-weight: 700; }
+figure svg { display: block; width: 100%; height: auto; }
+dl { display: grid; grid-template-columns: 1fr; gap: .25rem 1rem; margin: 0 0 1.5rem; }
+dt { font-weight: 700; }
+dd { margin: 0 0 .5rem; }
+@media (min-width: 40rem) {
+  dl { grid-template-columns: 12rem 1fr; }
+  dd { margin: 0; }
+}
+@media (max-width: 39.99rem) {
+  table.stack caption { display: block; }
+  table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  table.stack, table.stack tbody, table.stack tr, table.stack th, table.stack td { display: block; }
+  table.stack tr { border-bottom: 1px solid var(--rule); padding: .6rem 0; }
+  table.stack th, table.stack td { border: 0; padding: .1rem 0; }
+  table.stack th[scope="row"] { font-size: 1.05rem; }
+  table.stack td::before { display: block; font-weight: 700; }
+  table.stack td[data-label]::before { content: attr(data-label); }
+}
+.hero-claims { grid-area: claims; }
+.convergence svg { display: block; width: 100%; height: auto; font-size: 23px; }
+@media (min-width: 40rem) { .convergence svg { font-size: 13px; } }
+@media (min-width: 60rem) { .convergence svg { font-size: 10px; } }
+.convergence text { fill: var(--text); }
+.convergence .grid { stroke: var(--rule); stroke-opacity: .5; }
+.convergence .series-cycles { --c: var(--series-cycles); }
+.convergence .series-flex { --c: var(--series-flex); }
+.convergence .series-restir-on { --c: var(--series-restir-on); }
+.convergence .series-cycles, .convergence .series-flex, .convergence .series-restir-on { stroke: var(--c); fill: var(--c); }
+.convergence polyline { stroke-width: 2.5; }
+.convergence .target { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.convergence .floor { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 2 4; }
+.convergence .leader { stroke: var(--rule); stroke-width: 1; }
+.convergence .label { font-weight: 700; }
+.convergence .annotation { font-weight: 700; fill: var(--name); }
+.convergence .marker { stroke: #fff; stroke-width: 1.5; }
+.convergence .label-cycles { fill: var(--label-cycles); }
+.convergence .label-flex { fill: var(--label-flex); }
+.convergence .label-restir-on { fill: var(--label-restir-on); }
+@media (max-width: 59.99rem) {
+  table.sweep caption { display: block; }
+  table.sweep thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  table.sweep, table.sweep tbody, table.sweep tr, table.sweep th, table.sweep td { display: block; }
+  table.sweep tr { display: grid; grid-template-columns: 1fr 1fr; gap: .1rem 1rem; border-bottom: 1px solid var(--rule); padding: .6rem 0; }
+  table.sweep th, table.sweep td { border: 0; padding: .1rem 0; }
+  table.sweep th[scope="row"] { grid-column: 1 / -1; font-size: 1.05rem; }
+  table.sweep th[scope="row"]::before, table.sweep td[data-label]::before { display: inline; content: attr(data-label) " "; font-weight: 700; }
+}
+
+</style>
+<body>
+<div class="menuBackground"></div>
+<header class="menu">
+<button id="theme" class="button" type="button" title="Switch between dark and light theme"><img id="themeIcon" alt="" src="icons/moon.webp"/></button>
+<a class="button github" href="https://github.com/arbobendik/flex-cuda-pt" title="flex-cuda-pt on GitHub"><img alt="GitHub" src="icons/github.webp"/></a>
+<a id="name" href="../" title="arbogast.dev"><p>Bendik</p><p id="familyName">Arbogast</p></a>
+<nav><a href="index.html#classroom">Classroom</a><a href="index.html#cornell">Cornell box</a><a href="index.html#showcase">Material baking showcase</a><a href="index.html#license">License</a><a href="details.html">Methods and data</a></nav>
+</header>
+<main class="wrap">
+<div class="band" id="hero">
+<section class="subsection">
+<div class="text">
+<h1 class="parity">Your .blend files, rendered unchanged</h1>
+<p class="subline">Cycles node materials render as they are: no conversion and no special materials. <a href="details.html#features">The supported nodes and materials</a></p>
+<p>Every scene on this page renders from its original file, its materials untouched.</p>
+<p class="note">Not covered: thin film is not implemented, Principled hair renders as a diffuse approximation, volumes are homogeneous, and there is no motion blur.</p>
+<h2>Flex vs Cycles</h2>
+<p>Flex is a Blender render engine on OptiX or Vulkan that path traces with FlexLight&#x27;s BSDFs and reuses paths with ReSTIR.</p>
+<p>Two kinds of scene show where it differs from Cycles: where Cycles suppresses few rays, Flex converges faster; where Cycles clamps or suppresses light, Flex keeps it more physically correct.</p>
+<h2><strong>1.1×</strong> sooner to Cycles’ error at the headline spp, with Flex and ReSTIR on</h2>
+<p>Median over 2 of 2 holds (0 did not reach the target, 0 reached it at the first sweep point). Time to target is interpolated on a log–log curve.</p>
+</div>
+</section>
+</div>
+<div class="band" id="classroom">
+<section class="subsection">
+<div class="text">
+<h2>Classroom</h2>
+<p><strong>1.1×</strong> sooner to Cycles’ error at the headline spp, with Flex and ReSTIR on.</p>
+<p class="note">Test Author, CC0-1.0.</p>
+</div>
+<div class="gallery">
+<div class="comparison">
+<p class="caption"><span class="side-flex">Flex (ReSTIR)</span><span class="side-cycles">Cycles</span></p>
+<figure class="compare" style="--split: 50%">
+<img class="cycles" src="img/classroom/equal-samples-cycles-32.webp" alt="Classroom equal samples, Cycles">
+<img class="flex" src="img/classroom/equal-samples-flex_restir_on-32.webp" alt="Classroom equal samples, Flex (ReSTIR)">
+<span class="badge badge-flex">32 spp</span>
+<span class="badge badge-cycles">32 spp</span>
+<span class="handle" role="slider" tabindex="0" aria-label="Classroom equal samples" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></span>
+</figure>
+</div>
+</div>
+</section>
+</div>
+<div class="band" id="cornell">
+<section class="subsection">
+<div class="text">
+<h2>Cornell box</h2>
+<p><strong>1.3×</strong> sooner to Cycles’ error at the headline spp, with Flex and ReSTIR on.</p>
+<p class="note">Cornell box author, unknown.</p>
+</div>
+<div class="gallery">
+<div class="comparison">
+<p class="caption"><span class="side-flex">Flex (ReSTIR)</span><span class="side-cycles">Cycles</span></p>
+<figure class="compare" style="--split: 50%">
+<img class="cycles" src="img/cornell/equal-samples-cycles-32.webp" alt="Cornell box equal samples, Cycles">
+<img class="flex" src="img/cornell/equal-samples-flex_restir_on-32.webp" alt="Cornell box equal samples, Flex (ReSTIR)">
+<span class="badge badge-flex">32 spp</span>
+<span class="badge badge-cycles">32 spp</span>
+<span class="handle" role="slider" tabindex="0" aria-label="Cornell box equal samples" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></span>
+</figure>
+</div>
+</div>
+</section>
+</div>
+<div class="band" id="showcase">
+<section class="subsection">
+<div class="text">
+<h2>Material baking showcase</h2>
+<p>Each numbered cutout shows Flex with ReSTIR beside Cycles on the same pixels, at equal samples.</p>
+
+</div>
+<figure class="gallery outlined"><span class="glow"><img src="img/showcase/flex-256.webp" alt="material baking showcase, Flex (ReSTIR), 32 spp"><img class="shadow" src="glow/img/showcase/flex-256.webp" alt=""></span><svg viewBox="0 0 2560 1600" stroke-width="8" font-size="114" aria-hidden="true"><rect x="280" y="1300" width="400" height="300"/><text x="305" y="1360">1</text><rect x="420" y="0" width="520" height="390"/><text x="452" y="78">2</text><rect x="1255" y="700" width="420" height="315"/><text x="1281" y="763">3</text></svg></figure>
+</section>
+<div class="cutouts">
+<div class="cutout">
+<p class="note"><strong>1</strong> Sun reflection on the ground plane, bottom left</p>
+<div class="pair"><figure><img src="img/showcase/cutout-1-flex_restir_on.webp" alt="material baking showcase, cutout 1, Flex (ReSTIR)"><figcaption>Flex (ReSTIR)</figcaption></figure><figure><img src="img/showcase/cutout-1-cycles.webp" alt="material baking showcase, cutout 1, Cycles"><figcaption>Cycles</figcaption></figure></div>
+</div>
+<div class="cutout">
+<p class="note"><strong>2</strong> Sun highlights on the glass pane, upper left</p>
+<div class="pair"><figure><img src="img/showcase/cutout-2-flex_restir_on.webp" alt="material baking showcase, cutout 2, Flex (ReSTIR)"><figcaption>Flex (ReSTIR)</figcaption></figure><figure><img src="img/showcase/cutout-2-cycles.webp" alt="material baking showcase, cutout 2, Cycles"><figcaption>Cycles</figcaption></figure></div>
+</div>
+<div class="cutout">
+<p class="note"><strong>3</strong> Sun highlight in the pink monkey, missing in Cycles</p>
+<div class="pair"><figure><img src="img/showcase/cutout-3-flex_restir_on.webp" alt="material baking showcase, cutout 3, Flex (ReSTIR)"><figcaption>Flex (ReSTIR)</figcaption></figure><figure><img src="img/showcase/cutout-3-cycles.webp" alt="material baking showcase, cutout 3, Cycles"><figcaption>Cycles</figcaption></figure></div>
+</div>
+</div>
+</div>
+<div class="band" id="license">
+<section>
+<h2 class="typed">License</h2>
+<p>Flex is licensed under the GNU General Public License v3.0. <a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/LICENSE.txt">LICENSE.txt</a></p>
+</section>
+</div>
+<div class="band" id="source">
+<section>
+<h2 class="typed">Source</h2>
+<p><a href="https://github.com/arbobendik/FlexCudaPT">FlexCudaPT</a>: The Blender add-on and renderer: scene and material export, OptiX and Vulkan, and the ReSTIR integration.</p>
+<p><a href="https://github.com/arbobendik/FlexKernels">FlexKernels</a>: The path-tracing kernels shared by FlexCudaPT and FlexLight, generated with Slang for CUDA, Vulkan and WGSL.</p>
+</section>
+</div>
+<div class="band" id="ai-usage">
+<section>
+<h2 class="typed">AI usage</h2>
+<blockquote><p>In FlexCudaPT, the rendering kernel, including the BSDF system and ReSTIR, is my own work from FlexLight. AI was used only for its closely guided, mechanical WGSL-to-Slang transpilation and for most of the Blender integration.</p></blockquote>
+<p class="note">Bendik Arbogast, course proposal</p>
+</section>
+</div>
+<div id="dsgvo">
+<a href="../?page=datenschutzerklaerung">Datenschutzerklärung</a>
+<a href="../?page=impressum">Impressum</a>
+</div>
+</main>
+<script>
+(() => {
+  const TYPING_START = 400;
+  const TYPING_INTERVAL = 100;
+  // Reduced motion shows the headings as written.
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  // Each heading is emptied and typed out once it scrolls into view. The text stays available to assistive tech.
+  const typeHeader = (element) => {
+    const header = element.textContent;
+    element.ariaLabel = header;
+    element.textContent = "";
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries[0].isIntersecting) return;
+      observer.disconnect();
+      for (let i = 0; i < header.length; i++) {
+        setTimeout(() => {
+          element.textContent += "_";
+        }, TYPING_START + TYPING_INTERVAL * i);
+        setTimeout(() => {
+          element.textContent = header.slice(0, i + 1);
+        }, TYPING_START + TYPING_INTERVAL * i + 50 + Math.random() * 50);
+      }
+    });
+    observer.observe(element);
+  };
+
+  document.querySelectorAll(".typed").forEach(typeHeader);
+})();
+
+for (const box of document.querySelectorAll('.compare')) {
+  const handle = box.querySelector('.handle');
+  const set = (percent) => {
+    const value = Math.round(Math.min(100, Math.max(0, percent)));
+    box.style.setProperty('--split', value + '%');
+    handle.setAttribute('aria-valuenow', value);
+  };
+  const fromPointer = (event) => {
+    const rect = box.getBoundingClientRect();
+    set((event.clientX - rect.left) / rect.width * 100);
+  };
+  box.addEventListener('pointerdown', (event) => {
+    box.setPointerCapture(event.pointerId);
+    fromPointer(event);
+  });
+  box.addEventListener('pointermove', (event) => {
+    if (box.hasPointerCapture(event.pointerId)) fromPointer(event);
+  });
+  handle.addEventListener('keydown', (event) => {
+    const step = event.shiftKey ? 10 : 1;
+    const moves = { ArrowLeft: -step, ArrowRight: step };
+    if (event.key in moves) {
+      set(Number(handle.getAttribute('aria-valuenow')) + moves[event.key]);
+      event.preventDefault();
+    }
+  });
+}
+
+(() => {
+  const root = document.documentElement;
+  const icon = document.getElementById("themeIcon");
+  const show = () => {
+    const dark = (root.dataset.theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+    icon.src = dark ? "icons/sun.webp" : "icons/moon.webp";
+  };
+  show();
+  document.getElementById("theme").addEventListener("click", () => {
+    const dark = root.dataset.theme === "dark" || (!root.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+    root.dataset.theme = dark ? "light" : "dark";
+    show();
+  });
+})();
+
+</script>

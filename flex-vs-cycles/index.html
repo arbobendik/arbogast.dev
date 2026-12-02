@@ -73,8 +73,8 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; color: var(--text); overflow-wrap: break-word; }
-.menuBackground { position: fixed; top: 0; left: 0; width: 100%; height: 5rem; z-index: 1; background-color: var(--menu); backdrop-filter: blur(1.5vmin); -webkit-backdrop-filter: blur(1.5vmin); }
-.menu { position: fixed; top: 0; left: 0; right: 0; height: 5rem; z-index: 2; }
+.menuBackground { position: fixed; top: 0; left: 0; width: 100%; height: 5rem; z-index: 2; background-color: var(--menu); backdrop-filter: blur(1.5vmin); -webkit-backdrop-filter: blur(1.5vmin); }
+.menu { position: fixed; top: 0; left: 0; right: 0; height: 5rem; z-index: 3; }
 .menu > * { position: absolute; }
 #name { left: 11rem; top: 1.5rem; text-align: left; text-decoration: none; text-shadow: none; }
 #name p { color: var(--name); font-weight: 450; line-height: 1; margin: 0; text-shadow: none; }
@@ -102,12 +102,8 @@ html { scroll-padding-top: 5rem; }
 .subsection > .text:only-child { width: min(max(80vmin, 45vw), 45rem); }
 .wrap > .band:first-child > :first-child { padding-top: 7.5rem; }
 .subsection h2 { margin: .83em 0; }
-.subsection .comparison { margin-bottom: 0; }
 .subsection > .gallery { flex: none; width: 35rem; max-width: min(35rem, 80vmin); }
 .band:nth-child(even) > .subsection { flex-direction: row-reverse; }
-.subsection.flip { flex-direction: row-reverse; }
-.scene > .subsection { padding: 1rem 0; min-height: 0; }
-.subsection > .pair { flex: 1 1 20rem; }
 @media (max-width: 62.5rem), (max-aspect-ratio: 143/100) {
   .subsection, .band:nth-child(even) > .subsection { flex-direction: column; gap: 2rem; padding-left: 0; padding-right: 0; }
   .subsection > .text, .subsection > .gallery { flex: none; width: max(80vmin, 45vw); max-width: none; }
@@ -124,21 +120,6 @@ h1, h2, h3, p, li, a { text-shadow: calc(var(--sx, 0) * -.5rem) calc(var(--sy, 0
 .note { font-size: .9375rem; margin-bottom: .5rem; }
 #dsgvo { max-width: 90vmin; margin: 3rem auto 0; padding: 0 max(16px, 6vmin); font-size: .75rem; text-align: right; }
 #dsgvo a { margin-left: 1rem; }
-.meta { font-size: .9375rem; margin-bottom: .4rem; }
-.scene { margin-top: 2.5rem; }
-.comparison { margin-bottom: 1.5rem; }
-.caption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .25rem 1rem; margin-bottom: .5rem; }
-.caption b { font-size: 1.35rem; margin-left: .25rem; }
-.side-flex { color: var(--label-flex); }
-.side-cycles { color: var(--label-cycles); }
-.compare { position: relative; margin: 0; overflow: hidden; touch-action: pan-y; user-select: none; --split: 50%; box-shadow: 0 0 1.5rem .25rem var(--shadow-dark); }
-.compare img { display: block; width: 100%; height: auto; }
-.compare .flex { position: absolute; top: 0; left: 0; clip-path: inset(0 calc(100% - var(--split)) 0 0); }
-.compare .handle { position: absolute; top: 0; bottom: 0; left: var(--split); width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 0 1px #111; cursor: ew-resize; }
-.compare .handle::after { content: ""; position: absolute; top: 50%; left: 50%; width: 1.75rem; height: 1.75rem; margin: -.875rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #111, 0 0 8px rgba(0, 0, 0, .5); }
-.compare .badge { position: absolute; top: .5rem; z-index: 1; padding: .15rem .5rem; font-size: .9375rem; background: var(--base); color: var(--text); }
-.compare .badge-flex { left: .5rem; }
-.compare .badge-cycles { right: .5rem; }
 .pair { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-bottom: 1.5rem; }
 @media (min-width: 640px) { .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .pair figure { margin: 0; }
@@ -153,15 +134,11 @@ h1, h2, h3, p, li, a { text-shadow: calc(var(--sx, 0) * -.5rem) calc(var(--sy, 0
 .outlined svg { filter: drop-shadow(0 0 2px #111); }
 .outlined rect { fill: none; stroke: #fff; }
 .outlined text { fill: #fff; font-weight: 700; }
-@media (min-width: 40rem) { .cutouts .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.band > .cutouts { box-sizing: border-box; width: max(80vmin, 45vw); max-width: 100%; margin: 0 auto 10vh; padding: 0; }
-.pair figcaption { position: relative; z-index: 1; display: inline-block; background: var(--base); border-radius: .25rem; padding: .15rem .4rem; font-variant-numeric: tabular-nums; }
-.chart { margin: 0; min-width: 0; }
-.flag { white-space: nowrap; }
+.cutouts .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pair figcaption { position: relative; z-index: 1; display: inline-block; background: var(--base); border-radius: .25rem; padding: .15rem .4rem; margin-top: .5rem; font-variant-numeric: tabular-nums; }
 table { width: 100%; border-collapse: collapse; font-size: .9375rem; font-variant-numeric: tabular-nums; margin-bottom: 1.5rem; }
 caption { text-align: left; margin-bottom: .5rem; }
 th, td { border-bottom: 1px solid var(--rule); padding: .4rem .5rem; text-align: left; vertical-align: top; }
-table.features td { overflow-wrap: anywhere; }
 th { font-weight: 700; }
 figure svg { display: block; width: 100%; height: auto; }
 dl { display: grid; grid-template-columns: 1fr; gap: .25rem 1rem; margin: 0 0 1.5rem; }
@@ -181,34 +158,21 @@ dd { margin: 0 0 .5rem; }
   table.stack td::before { display: block; font-weight: 700; }
   table.stack td[data-label]::before { content: attr(data-label); }
 }
-.hero-claims { grid-area: claims; }
-.convergence svg { display: block; width: 100%; height: auto; font-size: 23px; }
-@media (min-width: 40rem) { .convergence svg { font-size: 13px; } }
-@media (min-width: 60rem) { .convergence svg { font-size: 10px; } }
-.convergence text { fill: var(--text); }
-.convergence .grid { stroke: var(--rule); stroke-opacity: .5; }
-.convergence .series-cycles { --c: var(--series-cycles); }
-.convergence .series-flex { --c: var(--series-flex); }
-.convergence .series-restir-on { --c: var(--series-restir-on); }
-.convergence .series-cycles, .convergence .series-flex, .convergence .series-restir-on { stroke: var(--c); fill: var(--c); }
-.convergence polyline { stroke-width: 2.5; }
-.convergence .target { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 6 4; }
-.convergence .floor { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 2 4; }
-.convergence .leader { stroke: var(--rule); stroke-width: 1; }
-.convergence .label { font-weight: 700; }
-.convergence .annotation { font-weight: 700; fill: var(--name); }
-.convergence .marker { stroke: #fff; stroke-width: 1.5; }
-.convergence .label-cycles { fill: var(--label-cycles); }
-.convergence .label-flex { fill: var(--label-flex); }
-.convergence .label-restir-on { fill: var(--label-restir-on); }
-@media (max-width: 59.99rem) {
-  table.sweep caption { display: block; }
-  table.sweep thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  table.sweep, table.sweep tbody, table.sweep tr, table.sweep th, table.sweep td { display: block; }
-  table.sweep tr { display: grid; grid-template-columns: 1fr 1fr; gap: .1rem 1rem; border-bottom: 1px solid var(--rule); padding: .6rem 0; }
-  table.sweep th, table.sweep td { border: 0; padding: .1rem 0; }
-  table.sweep th[scope="row"] { grid-column: 1 / -1; font-size: 1.05rem; }
-  table.sweep th[scope="row"]::before, table.sweep td[data-label]::before { display: inline; content: attr(data-label) " "; font-weight: 700; }
+.closeup { display: grid; gap: 2rem; align-items: start; }
+.closeup .cutout .pair { margin-bottom: .75rem; }
+@media (min-width: 62.5rem) { .closeup { grid-template-columns: 1fr 1fr; } }
+.speed table { max-width: 60rem; }
+.methods summary { cursor: pointer; font-size: 1.5em; font-weight: 700; margin: 2.5rem 0 1rem; }
+/* the page: the hero beside one large Flex render, then each scene as a large Flex | Cycles pair, about one screen each */
+.hero > .text { flex: 1 1 0; width: auto; }
+.hero > .gallery { flex: none; width: 55%; max-width: none; }
+.band > section:not(.subsection) { padding: 6vh 5% 0; }
+.hero, .band:first-child > .hero { padding-left: 5%; padding-right: 5%; }
+.scene > p, .accuracy > p { max-width: 50rem; }
+.numbers { font-size: 1.25em; }
+.scene .pair { gap: 1.5rem; margin-bottom: .5rem; }
+@media (max-width: 62.5rem), (max-aspect-ratio: 143/100) {
+  .hero > .text, .hero > .gallery { width: 100%; }
 }
 
 </style>
@@ -218,94 +182,135 @@ dd { margin: 0 0 .5rem; }
 <button id="theme" class="button" type="button" title="Switch between dark and light theme"><img id="themeIcon" alt="" src="icons/moon.webp"/></button>
 <a class="button github" href="https://github.com/arbobendik/flex-cuda-pt" title="flex-cuda-pt on GitHub"><img alt="GitHub" src="icons/github.webp"/></a>
 <a id="name" href="../" title="arbogast.dev"><p>Bendik</p><p id="familyName">Arbogast</p></a>
-<nav><a href="index.html#classroom">Classroom</a><a href="index.html#cornell">Cornell box</a><a href="index.html#showcase">Material baking showcase</a><a href="index.html#license">License</a><a href="details.html">Methods and data</a></nav>
+<nav><a href="index.html#classroom">Classroom</a><a href="index.html#showcase">Material baking showcase</a><a href="index.html#speed">Speed</a><a href="index.html#license">License</a></nav>
 </header>
 <main class="wrap">
 <div class="band" id="hero">
-<section class="subsection">
+<section class="subsection hero">
 <div class="text">
 <h1 class="parity">Your .blend files, rendered unchanged</h1>
-<p class="subline">Cycles node materials render as they are: no conversion and no special materials. <a href="details.html#features">The supported nodes and materials</a></p>
+<p class="subline">Cycles node materials render as they are: no conversion and no special materials.</p>
 <p>Every scene on this page renders from its original file, its materials untouched.</p>
 <p class="note">Not covered: thin film is not implemented, Principled hair renders as a diffuse approximation, volumes are homogeneous, and there is no motion blur.</p>
-<h2>Flex vs Cycles</h2>
 <p>Flex is a Blender render engine on OptiX or Vulkan that path traces with FlexLight&#x27;s BSDFs and reuses paths with ReSTIR.</p>
-<p>Two kinds of scene show where it differs from Cycles: where Cycles suppresses few rays, Flex converges faster; where Cycles clamps or suppresses light, Flex keeps it more physically correct.</p>
-<h2><strong>1.1×</strong> sooner to Cycles’ error at the headline spp, with Flex and ReSTIR on</h2>
-<p>Median over 2 of 2 holds (0 did not reach the target, 0 reached it at the first sweep point). Time to target is interpolated on a log–log curve.</p>
 </div>
+<figure class="gallery"><span class="glow"><img src="img/showcase/cutout-render-flex_restir_on.webp" alt="Flex (ReSTIR) render"><img class="shadow" src="glow/img/showcase/cutout-render-flex_restir_on.webp" alt=""></span></figure>
 </section>
 </div>
 <div class="band" id="classroom">
-<section class="subsection">
-<div class="text">
-<h2>Classroom</h2>
-<p><strong>1.1×</strong> sooner to Cycles’ error at the headline spp, with Flex and ReSTIR on.</p>
-<p class="note">Test Author, CC0-1.0.</p>
+<section class="scene">
+<h2 class="typed">Classroom</h2>
+<p>A classroom in daylight: the sun enters through the windows, and most of the room is lit by light bouncing off its walls.</p>
+<p class="numbers">Equal time, <strong>9.9 s</strong> each. Flex’s error is <strong>3369.4×</strong> Cycles’. On average Flex renders this scene 45 % brighter than the Cycles reference, rendered as the .blend ships it: direct clamp 5.5, indirect clamp 3, glossy blur 1.2. So most of this error is Cycles’ clamping of the bright lamps and windows, not Flex noise: 84 % of it comes from the brightest 12 % of pixels.</p>
+<div class="pair">
+<figure><span class="glow"><img src="img/classroom/equal-time-flex_restir_on.webp" alt="Classroom, Flex (ReSTIR)"><img class="shadow" src="glow/img/classroom/equal-time-flex_restir_on.webp" alt=""></span><figcaption>Flex (ReSTIR)</figcaption></figure>
+<figure><span class="glow"><img src="img/classroom/equal-time-cycles.webp" alt="Classroom, Cycles"><img class="shadow" src="glow/img/classroom/equal-time-cycles.webp" alt=""></span><figcaption>Cycles</figcaption></figure>
 </div>
-<div class="gallery">
-<div class="comparison">
-<p class="caption"><span class="side-flex">Flex (ReSTIR)</span><span class="side-cycles">Cycles</span></p>
-<figure class="compare" style="--split: 50%">
-<img class="cycles" src="img/classroom/equal-samples-cycles-32.webp" alt="Classroom equal samples, Cycles">
-<img class="flex" src="img/classroom/equal-samples-flex_restir_on-32.webp" alt="Classroom equal samples, Flex (ReSTIR)">
-<span class="badge badge-flex">32 spp</span>
-<span class="badge badge-cycles">32 spp</span>
-<span class="handle" role="slider" tabindex="0" aria-label="Classroom equal samples" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></span>
-</figure>
-</div>
-</div>
-</section>
-</div>
-<div class="band" id="cornell">
-<section class="subsection">
-<div class="text">
-<h2>Cornell box</h2>
-<p><strong>1.3×</strong> sooner to Cycles’ error at the headline spp, with Flex and ReSTIR on.</p>
-<p class="note">Cornell box author, unknown.</p>
-</div>
-<div class="gallery">
-<div class="comparison">
-<p class="caption"><span class="side-flex">Flex (ReSTIR)</span><span class="side-cycles">Cycles</span></p>
-<figure class="compare" style="--split: 50%">
-<img class="cycles" src="img/cornell/equal-samples-cycles-32.webp" alt="Cornell box equal samples, Cycles">
-<img class="flex" src="img/cornell/equal-samples-flex_restir_on-32.webp" alt="Cornell box equal samples, Flex (ReSTIR)">
-<span class="badge badge-flex">32 spp</span>
-<span class="badge badge-cycles">32 spp</span>
-<span class="handle" role="slider" tabindex="0" aria-label="Cornell box equal samples" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></span>
-</figure>
-</div>
-</div>
+
 </section>
 </div>
 <div class="band" id="showcase">
-<section class="subsection">
-<div class="text">
-<h2>Material baking showcase</h2>
-<p>Each numbered cutout shows Flex with ReSTIR beside Cycles on the same pixels, at equal samples.</p>
-
+<section class="scene">
+<h2 class="typed">Material baking showcase</h2>
+<p>Many Cycles node materials in one scene, lit by the sun.</p>
+<p class="numbers">Equal time, <strong>4.2 s</strong> each. Flex’s error is <strong>1428.0×</strong> Cycles’. On average Flex renders this scene 14 % darker than the Cycles reference, rendered as the .blend ships it: direct clamp off, indirect clamp 10, glossy blur 1.0. The darkening sits in the midtones and is a real difference between the renderers, not noise.</p>
+<div class="pair">
+<figure><span class="glow"><img src="img/showcase/equal-time-flex_restir_on.webp" alt="material baking showcase, Flex (ReSTIR)"><img class="shadow" src="glow/img/showcase/equal-time-flex_restir_on.webp" alt=""></span><figcaption>Flex (ReSTIR)</figcaption></figure>
+<figure><span class="glow"><img src="img/showcase/equal-time-cycles.webp" alt="material baking showcase, Cycles"><img class="shadow" src="glow/img/showcase/equal-time-cycles.webp" alt=""></span><figcaption>Cycles</figcaption></figure>
 </div>
-<figure class="gallery outlined"><span class="glow"><img src="img/showcase/flex-256.webp" alt="material baking showcase, Flex (ReSTIR), 32 spp"><img class="shadow" src="glow/img/showcase/flex-256.webp" alt=""></span><svg viewBox="0 0 2560 1600" stroke-width="8" font-size="114" aria-hidden="true"><rect x="280" y="1300" width="400" height="300"/><text x="305" y="1360">1</text><rect x="420" y="0" width="520" height="390"/><text x="452" y="78">2</text><rect x="1255" y="700" width="420" height="315"/><text x="1281" y="763">3</text></svg></figure>
+
 </section>
+</div>
+<div class="band" id="showcase-closeup">
+<section class="accuracy">
+<h2 class="typed">Material baking showcase, up close</h2>
+<p>Each numbered cutout shows Flex with ReSTIR beside Cycles on the same pixels, at 256 samples per pixel each.</p>
+<div class="closeup">
+<figure class="outlined"><span class="glow"><img src="img/showcase/cutout-render-flex_restir_on.webp" alt="material baking showcase, Flex (ReSTIR)"><img class="shadow" src="glow/img/showcase/cutout-render-flex_restir_on.webp" alt=""></span><svg viewBox="0 0 2560 1600" stroke-width="8" font-size="114" aria-hidden="true"><rect x="280" y="1300" width="400" height="300"/><text x="305" y="1360">1</text><rect x="420" y="0" width="520" height="390"/><text x="452" y="78">2</text><rect x="1255" y="700" width="420" height="315"/><text x="1281" y="763">3</text></svg></figure>
 <div class="cutouts">
 <div class="cutout">
 <p class="note"><strong>1</strong> Sun reflection on the ground plane, bottom left</p>
-<div class="pair"><figure><img src="img/showcase/cutout-1-flex_restir_on.webp" alt="material baking showcase, cutout 1, Flex (ReSTIR)"><figcaption>Flex (ReSTIR)</figcaption></figure><figure><img src="img/showcase/cutout-1-cycles.webp" alt="material baking showcase, cutout 1, Cycles"><figcaption>Cycles</figcaption></figure></div>
+<div class="pair">
+<figure><span class="glow"><img src="img/showcase/cutout-1-flex_restir_on.webp" alt="material baking showcase, cutout 1, Flex (ReSTIR)"><img class="shadow" src="glow/img/showcase/cutout-1-flex_restir_on.webp" alt=""></span><figcaption>Flex (ReSTIR)</figcaption></figure>
+<figure><span class="glow"><img src="img/showcase/cutout-1-cycles.webp" alt="material baking showcase, cutout 1, Cycles"><img class="shadow" src="glow/img/showcase/cutout-1-cycles.webp" alt=""></span><figcaption>Cycles</figcaption></figure>
+</div>
 </div>
 <div class="cutout">
 <p class="note"><strong>2</strong> Sun highlights on the glass pane, upper left</p>
-<div class="pair"><figure><img src="img/showcase/cutout-2-flex_restir_on.webp" alt="material baking showcase, cutout 2, Flex (ReSTIR)"><figcaption>Flex (ReSTIR)</figcaption></figure><figure><img src="img/showcase/cutout-2-cycles.webp" alt="material baking showcase, cutout 2, Cycles"><figcaption>Cycles</figcaption></figure></div>
+<div class="pair">
+<figure><span class="glow"><img src="img/showcase/cutout-2-flex_restir_on.webp" alt="material baking showcase, cutout 2, Flex (ReSTIR)"><img class="shadow" src="glow/img/showcase/cutout-2-flex_restir_on.webp" alt=""></span><figcaption>Flex (ReSTIR)</figcaption></figure>
+<figure><span class="glow"><img src="img/showcase/cutout-2-cycles.webp" alt="material baking showcase, cutout 2, Cycles"><img class="shadow" src="glow/img/showcase/cutout-2-cycles.webp" alt=""></span><figcaption>Cycles</figcaption></figure>
+</div>
 </div>
 <div class="cutout">
 <p class="note"><strong>3</strong> Sun highlight in the pink monkey, missing in Cycles</p>
-<div class="pair"><figure><img src="img/showcase/cutout-3-flex_restir_on.webp" alt="material baking showcase, cutout 3, Flex (ReSTIR)"><figcaption>Flex (ReSTIR)</figcaption></figure><figure><img src="img/showcase/cutout-3-cycles.webp" alt="material baking showcase, cutout 3, Cycles"><figcaption>Cycles</figcaption></figure></div>
+<div class="pair">
+<figure><span class="glow"><img src="img/showcase/cutout-3-flex_restir_on.webp" alt="material baking showcase, cutout 3, Flex (ReSTIR)"><img class="shadow" src="glow/img/showcase/cutout-3-flex_restir_on.webp" alt=""></span><figcaption>Flex (ReSTIR)</figcaption></figure>
+<figure><span class="glow"><img src="img/showcase/cutout-3-cycles.webp" alt="material baking showcase, cutout 3, Cycles"><img class="shadow" src="glow/img/showcase/cutout-3-cycles.webp" alt=""></span><figcaption>Cycles</figcaption></figure>
 </div>
 </div>
+</div>
+</div>
+</section>
+</div>
+<div class="band" id="glass-closeup">
+<section class="accuracy">
+<h2 class="typed">Glass, up close</h2>
+<p>Each numbered cutout shows Flex with ReSTIR beside Cycles on the same pixels, at 256 samples per pixel each.</p>
+<p class="note">There are no timing or error numbers for glass: at the 60 W limit Cycles renders it at 1.86 samples per pixel per second, so its 4096-sample reference takes 37 minutes, longer than the 15-minute run slot.</p>
+<div class="closeup">
+<figure class="outlined"><span class="glow"><img src="img/glass/cutout-render-flex_restir_on.webp" alt="glass, Flex (ReSTIR)"><img class="shadow" src="glow/img/glass/cutout-render-flex_restir_on.webp" alt=""></span><svg viewBox="0 0 2560 1600" stroke-width="8" font-size="114" aria-hidden="true"><rect x="280" y="760" width="1400" height="840"/><text x="350" y="928">1</text><rect x="710" y="480" width="600" height="450"/><text x="747" y="570">2</text></svg></figure>
+<div class="cutouts">
+<div class="cutout">
+<p class="note"><strong>1</strong> The light through the glass on the table, below it</p>
+<div class="pair">
+<figure><span class="glow"><img src="img/glass/cutout-1-flex_restir_on.webp" alt="glass, cutout 1, Flex (ReSTIR)"><img class="shadow" src="glow/img/glass/cutout-1-flex_restir_on.webp" alt=""></span><figcaption>Flex (ReSTIR)</figcaption></figure>
+<figure><span class="glow"><img src="img/glass/cutout-1-cycles.webp" alt="glass, cutout 1, Cycles"><img class="shadow" src="glow/img/glass/cutout-1-cycles.webp" alt=""></span><figcaption>Cycles</figcaption></figure>
+</div>
+</div>
+<div class="cutout">
+<p class="note"><strong>2</strong> The foot of the glass, where its tint is deepest</p>
+<div class="pair">
+<figure><span class="glow"><img src="img/glass/cutout-2-flex_restir_on.webp" alt="glass, cutout 2, Flex (ReSTIR)"><img class="shadow" src="glow/img/glass/cutout-2-flex_restir_on.webp" alt=""></span><figcaption>Flex (ReSTIR)</figcaption></figure>
+<figure><span class="glow"><img src="img/glass/cutout-2-cycles.webp" alt="glass, cutout 2, Cycles"><img class="shadow" src="glow/img/glass/cutout-2-cycles.webp" alt=""></span><figcaption>Cycles</figcaption></figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<div class="band" id="speed">
+<section class="speed">
+<h2 class="typed">Speed</h2>
+<table class="stack">
+<caption>NVIDIA GeForce RTX 5090 Laptop GPU, low-power profile, enforced power limit 60 W of 95 W. ms per frame, one sample per pixel; error ratio is Flex’s relMSE over Cycles’ at equal time; Flex vs reference is how much brighter or darker Flex renders the scene on average than the Cycles reference, a difference that is part of its error.</caption>
+<thead><tr><th>Scene</th><th>Flex, ReSTIR on</th><th>Flex, ReSTIR off</th><th>Cycles</th><th>Error ratio</th><th>Flex vs reference</th></tr></thead>
+<tbody>
+<tr><th scope="row">Classroom</th><td data-label="Flex, ReSTIR on">65.3 ms</td><td data-label="Flex, ReSTIR off">47.8 ms</td><td data-label="Cycles">19.8 ms</td><td data-label="Error ratio">3369.4×</td><td data-label="Flex vs reference">45 % brighter</td></tr>
+<tr><th scope="row">Material baking showcase</th><td data-label="Flex, ReSTIR on">120.7 ms</td><td data-label="Flex, ReSTIR off">49.9 ms</td><td data-label="Cycles">48.7 ms</td><td data-label="Error ratio">1428.0×</td><td data-label="Flex vs reference">14 % darker</td></tr>
+</tbody>
+</table>
+</section>
+</div>
+<div class="band" id="methods">
+<section>
+<details class="methods">
+<summary>Methods</summary>
+<dl>
+<dt>GPU</dt><dd>NVIDIA GeForce RTX 5090 Laptop GPU, low-power profile, enforced power limit 60 W of 95 W</dd>
+<dt>Flex</dt><dd>v0.4.684 (<a href="https://github.com/arbobendik/flex-cuda-pt/commit/a784420c513bcdd559c6b3dcde69a01bf6f6223d">a784420</a>)</dd>
+<dt>Blender</dt><dd>5.3.0, Cycles on the same GPU</dd>
+<dt>Equal time</dt><dd>Both renderers get the same time budget per scene; Cycles’ time limit is the budget less its fixed cost.</dd>
+<dt>Error</dt><dd>relMSE against a Cycles reference rendered with many more samples.</dd>
+<dt>ms per frame</dt><dd>Warm marginal render time per sample per pixel, the median of each arm over the ABBA timing runs.</dd>
+</dl>
+</details>
+</section>
 </div>
 <div class="band" id="license">
 <section>
 <h2 class="typed">License</h2>
-<p>Flex is licensed under the GNU General Public License v3.0. <a href="https://github.com/arbobendik/flex-cuda-pt/blob/f36daea5e37b8a4f5d021ad9864f5df1abdd56e1/LICENSE.txt">LICENSE.txt</a></p>
+<p>Flex is licensed under the GNU General Public License v3.0. <a href="https://github.com/arbobendik/flex-cuda-pt/blob/a784420c513bcdd559c6b3dcde69a01bf6f6223d/LICENSE.txt">LICENSE.txt</a></p>
 </section>
 </div>
 <div class="band" id="source">
@@ -356,34 +361,6 @@ dd { margin: 0 0 .5rem; }
 
   document.querySelectorAll(".typed").forEach(typeHeader);
 })();
-
-for (const box of document.querySelectorAll('.compare')) {
-  const handle = box.querySelector('.handle');
-  const set = (percent) => {
-    const value = Math.round(Math.min(100, Math.max(0, percent)));
-    box.style.setProperty('--split', value + '%');
-    handle.setAttribute('aria-valuenow', value);
-  };
-  const fromPointer = (event) => {
-    const rect = box.getBoundingClientRect();
-    set((event.clientX - rect.left) / rect.width * 100);
-  };
-  box.addEventListener('pointerdown', (event) => {
-    box.setPointerCapture(event.pointerId);
-    fromPointer(event);
-  });
-  box.addEventListener('pointermove', (event) => {
-    if (box.hasPointerCapture(event.pointerId)) fromPointer(event);
-  });
-  handle.addEventListener('keydown', (event) => {
-    const step = event.shiftKey ? 10 : 1;
-    const moves = { ArrowLeft: -step, ArrowRight: step };
-    if (event.key in moves) {
-      set(Number(handle.getAttribute('aria-valuenow')) + moves[event.key]);
-      event.preventDefault();
-    }
-  });
-}
 
 (() => {
   const root = document.documentElement;

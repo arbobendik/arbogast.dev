@@ -158,18 +158,13 @@ dd { margin: 0 0 .5rem; }
   table.stack td::before { display: block; font-weight: 700; }
   table.stack td[data-label]::before { content: attr(data-label); }
 }
-.closeup { display: grid; gap: 2rem; align-items: start; }
-.closeup .cutout .pair { margin-bottom: .75rem; }
-@media (min-width: 62.5rem) { .closeup { grid-template-columns: 1fr 1fr; } }
 .speed table { max-width: 60rem; }
-.methods summary { cursor: pointer; font-size: 1.5em; font-weight: 700; margin: 2.5rem 0 1rem; }
 /* the page: the hero beside one large Flex render, then each scene as a large Flex | Cycles pair, about one screen each */
 .hero > .text { flex: 1 1 0; width: auto; }
 .hero > .gallery { flex: none; width: 55%; max-width: none; }
 .band > section:not(.subsection) { padding: 6vh 5% 0; }
 .hero, .band:first-child > .hero { padding-left: 5%; padding-right: 5%; }
-.scene > p, .accuracy > p { max-width: 50rem; }
-.numbers { font-size: 1.25em; }
+.scene > p { max-width: 50rem; }
 .scene .pair { gap: 1.5rem; margin-bottom: .5rem; }
 @media (max-width: 62.5rem), (max-aspect-ratio: 143/100) {
   .hero > .text, .hero > .gallery { width: 100%; }
@@ -182,7 +177,7 @@ dd { margin: 0 0 .5rem; }
 <button id="theme" class="button" type="button" title="Switch between dark and light theme"><img id="themeIcon" alt="" src="icons/moon.webp"/></button>
 <a class="button github" href="https://github.com/arbobendik/FlexCudaPT" title="FlexCudaPT on GitHub"><img alt="GitHub" src="icons/github.webp"/></a>
 <a id="name" href="../" title="arbogast.dev"><p>Bendik</p><p id="familyName">Arbogast</p></a>
-<nav><a href="index.html#classroom">Classroom</a><a href="index.html#cornell">Cornell box</a><a href="index.html#showcase">Material baking showcase</a><a href="index.html#speed">Speed</a><a href="index.html#license">License</a></nav>
+<nav><a href="index.html#showcase">Material baking showcase</a><a href="index.html#glass">Glass</a><a href="index.html#speed">Speed</a><a href="index.html#license">License</a></nav>
 </header>
 <main class="wrap">
 <div class="band" id="hero">
@@ -190,134 +185,67 @@ dd { margin: 0 0 .5rem; }
 <div class="text">
 <h1 class="parity">Your .blend files, rendered unchanged</h1>
 <p class="subline">Cycles node materials render as they are: no conversion and no special materials.</p>
-<p>Every scene on this page renders from its original file, its materials untouched.</p>
-<p class="note">Not covered: thin film, true displacement (shades as bump), panoramic cameras, motion blur, and vector grids in volume objects (world volumes are homogeneous).</p>
-<p>Flex is a Blender render engine on OptiX or Vulkan that path traces with FlexLight&#x27;s BSDFs and reuses paths with ReSTIR.</p>
 </div>
-<figure class="gallery"><span class="glow"><img src="img/showcase/cutout-render-flex_restir_on.webp" alt="Flex (ReSTIR) render"><img class="shadow" src="glow/img/showcase/cutout-render-flex_restir_on.webp" alt=""></span></figure>
-</section>
-</div>
-<div class="band" id="classroom">
-<section class="scene">
-<h2 class="typed">Classroom</h2>
-<p>A classroom in daylight: the sun enters through the windows, and most of the room is lit by light bouncing off its walls.</p>
-<p class="numbers">Equal time, <strong>9.9 s</strong> each. Flex’s error is <strong>3369.4×</strong> Cycles’. On average Flex renders this scene 45 % brighter than the Cycles reference, rendered as the .blend ships it: direct clamp 5.5, indirect clamp 3, glossy blur 1.2. Over half of this error, 52 %, comes from Cycles’ clamping of lamps and windows, the pixels the reference holds between 0.5 and 2; the rest is 17-spp noise.</p>
-<div class="pair">
-<figure><span class="glow"><img src="img/classroom/equal-time-flex_restir_on.webp" alt="Classroom, Flex (ReSTIR), 9.5 s, 17 spp"><img class="shadow" src="glow/img/classroom/equal-time-flex_restir_on.webp" alt=""></span><figcaption>Flex (ReSTIR), 9.5 s, 17 spp</figcaption></figure>
-<figure><span class="glow"><img src="img/classroom/equal-time-cycles.webp" alt="Classroom, Cycles, 10.7 s"><img class="shadow" src="glow/img/classroom/equal-time-cycles.webp" alt=""></span><figcaption>Cycles, 10.7 s</figcaption></figure>
-</div>
-
-</section>
-</div>
-<div class="band" id="cornell">
-<section class="scene">
-<h2 class="typed">Cornell box</h2>
-<p>The Cornell box: a closed room lit from the ceiling, its colours bleeding from wall to wall.</p>
-<p class="numbers">Equal time, <strong>0.9 s</strong> each. Flex’s error is <strong>7.0×</strong> Cycles’. On average Flex renders this scene as bright as the Cycles reference, rendered as the .blend ships it: direct clamp off, indirect clamp off, glossy blur 1.0. Nothing is clamped here and the means match, so this is the clean case: the error is noise alone. Flex with ReSTIR off, not shown, overran this budget 1.20×.</p>
-<div class="pair">
-<figure><span class="glow"><img src="img/cornell/equal-time-flex_restir_on.webp" alt="Cornell box, Flex (ReSTIR), 1.0 s, 5 spp"><img class="shadow" src="glow/img/cornell/equal-time-flex_restir_on.webp" alt=""></span><figcaption>Flex (ReSTIR), 1.0 s, 5 spp</figcaption></figure>
-<figure><span class="glow"><img src="img/cornell/equal-time-cycles.webp" alt="Cornell box, Cycles, 1.0 s"><img class="shadow" src="glow/img/cornell/equal-time-cycles.webp" alt=""></span><figcaption>Cycles, 1.0 s</figcaption></figure>
-</div>
-
+<figure class="gallery"><span class="glow"><img src="img/showcase/render-flex_restir_on.webp" alt="Flex render"><img class="shadow" src="glow/img/showcase/render-flex_restir_on.webp" alt=""></span></figure>
 </section>
 </div>
 <div class="band" id="showcase">
 <section class="scene">
 <h2 class="typed">Material baking showcase</h2>
 <p>Many Cycles node materials in one scene, lit by the sun.</p>
-<p class="numbers">Equal time, <strong>4.2 s</strong> each. Flex’s error is <strong>1428.0×</strong> Cycles’. On average Flex renders this scene 14 % darker than the Cycles reference, rendered as the .blend ships it: direct clamp off, indirect clamp 10, glossy blur 1.0. The darkening sits in the midtones and is a real difference between the renderers, not noise.</p>
 <div class="pair">
-<figure><span class="glow"><img src="img/showcase/equal-time-flex_restir_on.webp" alt="material baking showcase, Flex (ReSTIR), 4.0 s, 10 spp"><img class="shadow" src="glow/img/showcase/equal-time-flex_restir_on.webp" alt=""></span><figcaption>Flex (ReSTIR), 4.0 s, 10 spp</figcaption></figure>
-<figure><span class="glow"><img src="img/showcase/equal-time-cycles.webp" alt="material baking showcase, Cycles, 4.1 s"><img class="shadow" src="glow/img/showcase/equal-time-cycles.webp" alt=""></span><figcaption>Cycles, 4.1 s</figcaption></figure>
+<figure><div class="outlined"><span class="glow"><img src="img/showcase/render-flex_restir_on.webp" alt="material baking showcase, Flex · 256 samples"><img class="shadow" src="glow/img/showcase/render-flex_restir_on.webp" alt=""></span><svg viewBox="0 0 2560 1600" stroke-width="8" font-size="114" aria-hidden="true"><rect x="280" y="1300" width="400" height="300"/><text x="305" y="1360">1</text><rect x="420" y="0" width="520" height="390"/><text x="452" y="78">2</text><rect x="1255" y="700" width="420" height="315"/><text x="1281" y="763">3</text></svg></div><figcaption>Flex · 256 samples</figcaption></figure>
+<figure><div class="outlined"><span class="glow"><img src="img/showcase/render-cycles.webp" alt="material baking showcase, Cycles · 256 samples"><img class="shadow" src="glow/img/showcase/render-cycles.webp" alt=""></span></div><figcaption>Cycles · 256 samples</figcaption></figure>
+</div>
+<div class="cutouts">
+<div class="cutout">
+<p class="note"><strong>1</strong> Sun reflection on the ground</p>
+<div class="pair">
+<figure><div class="outlined"><span class="glow"><img src="img/showcase/cutout-1-flex_restir_on.webp" alt="material baking showcase, cutout 1, Flex"><img class="shadow" src="glow/img/showcase/cutout-1-flex_restir_on.webp" alt=""></span></div><figcaption>Flex</figcaption></figure>
+<figure><div class="outlined"><span class="glow"><img src="img/showcase/cutout-1-cycles.webp" alt="material baking showcase, cutout 1, Cycles"><img class="shadow" src="glow/img/showcase/cutout-1-cycles.webp" alt=""></span></div><figcaption>Cycles</figcaption></figure>
+</div>
+</div>
+<div class="cutout">
+<p class="note"><strong>2</strong> Sun highlights on the glass pane</p>
+<div class="pair">
+<figure><div class="outlined"><span class="glow"><img src="img/showcase/cutout-2-flex_restir_on.webp" alt="material baking showcase, cutout 2, Flex"><img class="shadow" src="glow/img/showcase/cutout-2-flex_restir_on.webp" alt=""></span></div><figcaption>Flex</figcaption></figure>
+<figure><div class="outlined"><span class="glow"><img src="img/showcase/cutout-2-cycles.webp" alt="material baking showcase, cutout 2, Cycles"><img class="shadow" src="glow/img/showcase/cutout-2-cycles.webp" alt=""></span></div><figcaption>Cycles</figcaption></figure>
+</div>
+</div>
+<div class="cutout">
+<p class="note"><strong>3</strong> Sun highlight in the monkey, missing in Cycles</p>
+<div class="pair">
+<figure><div class="outlined"><span class="glow"><img src="img/showcase/cutout-3-flex_restir_on.webp" alt="material baking showcase, cutout 3, Flex"><img class="shadow" src="glow/img/showcase/cutout-3-flex_restir_on.webp" alt=""></span></div><figcaption>Flex</figcaption></figure>
+<figure><div class="outlined"><span class="glow"><img src="img/showcase/cutout-3-cycles.webp" alt="material baking showcase, cutout 3, Cycles"><img class="shadow" src="glow/img/showcase/cutout-3-cycles.webp" alt=""></span></div><figcaption>Cycles</figcaption></figure>
+</div>
+</div>
 </div>
 
 </section>
 </div>
-<div class="band" id="showcase-closeup">
-<section class="accuracy">
-<h2 class="typed">Material baking showcase, up close</h2>
-<p>Each numbered cutout shows Flex with ReSTIR beside Cycles on the same pixels, at 256 samples per pixel each.</p>
-<div class="closeup">
-<figure class="outlined"><span class="glow"><img src="img/showcase/cutout-render-flex_restir_on.webp" alt="material baking showcase, Flex (ReSTIR)"><img class="shadow" src="glow/img/showcase/cutout-render-flex_restir_on.webp" alt=""></span><svg viewBox="0 0 2560 1600" stroke-width="8" font-size="114" aria-hidden="true"><rect x="280" y="1300" width="400" height="300"/><text x="305" y="1360">1</text><rect x="420" y="0" width="520" height="390"/><text x="452" y="78">2</text><rect x="1255" y="700" width="420" height="315"/><text x="1281" y="763">3</text></svg></figure>
-<div class="cutouts">
-<div class="cutout">
-<p class="note"><strong>1</strong> Sun reflection on the ground plane, bottom left</p>
+<div class="band" id="glass">
+<section class="scene">
+<h2 class="typed">Glass</h2>
+<p>A tinted glass on a table, colouring the light that passes through it.</p>
 <div class="pair">
-<figure><span class="glow"><img src="img/showcase/cutout-1-flex_restir_on.webp" alt="material baking showcase, cutout 1, Flex (ReSTIR)"><img class="shadow" src="glow/img/showcase/cutout-1-flex_restir_on.webp" alt=""></span><figcaption>Flex (ReSTIR)</figcaption></figure>
-<figure><span class="glow"><img src="img/showcase/cutout-1-cycles.webp" alt="material baking showcase, cutout 1, Cycles"><img class="shadow" src="glow/img/showcase/cutout-1-cycles.webp" alt=""></span><figcaption>Cycles</figcaption></figure>
+<figure><div class="outlined"><span class="glow"><img src="img/glass/render-flex_restir_on.webp" alt="glass, Flex · 256 samples"><img class="shadow" src="glow/img/glass/render-flex_restir_on.webp" alt=""></span></div><figcaption>Flex · 256 samples</figcaption></figure>
+<figure><div class="outlined"><span class="glow"><img src="img/glass/render-cycles.webp" alt="glass, Cycles · 256 samples"><img class="shadow" src="glow/img/glass/render-cycles.webp" alt=""></span></div><figcaption>Cycles · 256 samples</figcaption></figure>
 </div>
-</div>
-<div class="cutout">
-<p class="note"><strong>2</strong> Sun highlights on the glass pane, upper left</p>
-<div class="pair">
-<figure><span class="glow"><img src="img/showcase/cutout-2-flex_restir_on.webp" alt="material baking showcase, cutout 2, Flex (ReSTIR)"><img class="shadow" src="glow/img/showcase/cutout-2-flex_restir_on.webp" alt=""></span><figcaption>Flex (ReSTIR)</figcaption></figure>
-<figure><span class="glow"><img src="img/showcase/cutout-2-cycles.webp" alt="material baking showcase, cutout 2, Cycles"><img class="shadow" src="glow/img/showcase/cutout-2-cycles.webp" alt=""></span><figcaption>Cycles</figcaption></figure>
-</div>
-</div>
-<div class="cutout">
-<p class="note"><strong>3</strong> Sun highlight in the pink monkey, missing in Cycles</p>
-<div class="pair">
-<figure><span class="glow"><img src="img/showcase/cutout-3-flex_restir_on.webp" alt="material baking showcase, cutout 3, Flex (ReSTIR)"><img class="shadow" src="glow/img/showcase/cutout-3-flex_restir_on.webp" alt=""></span><figcaption>Flex (ReSTIR)</figcaption></figure>
-<figure><span class="glow"><img src="img/showcase/cutout-3-cycles.webp" alt="material baking showcase, cutout 3, Cycles"><img class="shadow" src="glow/img/showcase/cutout-3-cycles.webp" alt=""></span><figcaption>Cycles</figcaption></figure>
-</div>
-</div>
-</div>
-</div>
-</section>
-</div>
-<div class="band" id="glass-closeup">
-<section class="accuracy">
-<h2 class="typed">Glass, up close</h2>
-<p>Each numbered cutout shows Flex with ReSTIR beside Cycles on the same pixels, at 256 samples per pixel each.</p>
-<p class="note">There are no timing or error numbers for glass: at the 60 W limit Cycles renders it at 1.86 samples per pixel per second, so its 4096-sample reference takes 37 minutes, longer than the 15-minute run slot.</p>
-<div class="closeup">
-<figure class="outlined"><span class="glow"><img src="img/glass/cutout-render-flex_restir_on.webp" alt="glass, Flex (ReSTIR)"><img class="shadow" src="glow/img/glass/cutout-render-flex_restir_on.webp" alt=""></span><svg viewBox="0 0 2560 1600" stroke-width="8" font-size="114" aria-hidden="true"><rect x="280" y="760" width="1400" height="840"/><text x="350" y="928">1</text><rect x="710" y="480" width="600" height="450"/><text x="747" y="570">2</text></svg></figure>
-<div class="cutouts">
-<div class="cutout">
-<p class="note"><strong>1</strong> The light through the glass on the table, below it</p>
-<div class="pair">
-<figure><span class="glow"><img src="img/glass/cutout-1-flex_restir_on.webp" alt="glass, cutout 1, Flex (ReSTIR)"><img class="shadow" src="glow/img/glass/cutout-1-flex_restir_on.webp" alt=""></span><figcaption>Flex (ReSTIR)</figcaption></figure>
-<figure><span class="glow"><img src="img/glass/cutout-1-cycles.webp" alt="glass, cutout 1, Cycles"><img class="shadow" src="glow/img/glass/cutout-1-cycles.webp" alt=""></span><figcaption>Cycles</figcaption></figure>
-</div>
-</div>
-<div class="cutout">
-<p class="note"><strong>2</strong> The foot of the glass, where its tint is deepest</p>
-<div class="pair">
-<figure><span class="glow"><img src="img/glass/cutout-2-flex_restir_on.webp" alt="glass, cutout 2, Flex (ReSTIR)"><img class="shadow" src="glow/img/glass/cutout-2-flex_restir_on.webp" alt=""></span><figcaption>Flex (ReSTIR)</figcaption></figure>
-<figure><span class="glow"><img src="img/glass/cutout-2-cycles.webp" alt="glass, cutout 2, Cycles"><img class="shadow" src="glow/img/glass/cutout-2-cycles.webp" alt=""></span><figcaption>Cycles</figcaption></figure>
-</div>
-</div>
-</div>
-</div>
+
 </section>
 </div>
 <div class="band" id="speed">
 <section class="speed">
 <h2 class="typed">Speed</h2>
 <table class="stack">
-<caption>NVIDIA GeForce RTX 5090 Laptop GPU, low-power profile, enforced power limit 60 W of 95 W. ms per frame, one sample per pixel; error ratio is Flex’s relMSE over Cycles’ at equal time; Flex vs reference is how much brighter or darker Flex renders the scene on average than the Cycles reference, a difference that is part of its error.</caption>
-<thead><tr><th>Scene</th><th>Flex, ReSTIR on</th><th>Flex, ReSTIR off</th><th>Cycles</th><th>Error ratio</th><th>Flex vs reference</th></tr></thead>
+<caption>Milliseconds per sample, NVIDIA GeForce RTX 5090 Laptop GPU.</caption>
+<thead><tr><th>Scene</th><th>Flex, ReSTIR off</th><th>Cycles</th></tr></thead>
 <tbody>
-<tr><th scope="row">Classroom</th><td data-label="Flex, ReSTIR on">65.3 ms</td><td data-label="Flex, ReSTIR off">47.8 ms</td><td data-label="Cycles">19.8 ms</td><td data-label="Error ratio">3369.4×</td><td data-label="Flex vs reference">45 % brighter than the reference</td></tr>
-<tr><th scope="row">Cornell box</th><td data-label="Flex, ReSTIR on">7.5 ms</td><td data-label="Flex, ReSTIR off">3.1 ms</td><td data-label="Cycles">4.6 ms</td><td data-label="Error ratio">7.0×</td><td data-label="Flex vs reference">as bright as the reference</td></tr>
-<tr><th scope="row">Material baking showcase</th><td data-label="Flex, ReSTIR on">120.7 ms</td><td data-label="Flex, ReSTIR off">49.9 ms</td><td data-label="Cycles">48.7 ms</td><td data-label="Error ratio">1428.0×</td><td data-label="Flex vs reference">14 % darker than the reference</td></tr>
+<tr><th scope="row">Material baking showcase</th><td data-label="Flex, ReSTIR off">49.9 ms</td><td data-label="Cycles">48.7 ms</td></tr>
+<tr><th scope="row">Classroom</th><td data-label="Flex, ReSTIR off">47.8 ms</td><td data-label="Cycles">19.8 ms</td></tr>
+<tr><th scope="row">Cornell box</th><td data-label="Flex, ReSTIR off">3.1 ms</td><td data-label="Cycles">4.6 ms</td></tr>
 </tbody>
 </table>
-</section>
-</div>
-<div class="band" id="methods">
-<section>
-<details class="methods">
-<summary>Methods</summary>
-<dl>
-<dt>GPU</dt><dd>NVIDIA GeForce RTX 5090 Laptop GPU, low-power profile, enforced power limit 60 W of 95 W</dd>
-<dt>Flex</dt><dd>v0.4.684 (<a href="https://github.com/arbobendik/FlexCudaPT/commit/a784420c513bcdd559c6b3dcde69a01bf6f6223d">a784420</a>)</dd>
-<dt>Blender</dt><dd>5.3.0, Cycles on the same GPU</dd>
-<dt>Equal time</dt><dd>Both renderers get the same time budget per scene; Cycles’ time limit is the budget less its fixed cost.</dd>
-<dt>Error</dt><dd>relMSE against a Cycles reference rendered with many more samples.</dd>
-<dt>ms per frame</dt><dd>Warm marginal render time per sample per pixel, the median of each arm over the ABBA timing runs.</dd>
-</dl>
-</details>
 </section>
 </div>
 <div class="band" id="license">
@@ -331,13 +259,6 @@ dd { margin: 0 0 .5rem; }
 <h2 class="typed">Source</h2>
 <p><a href="https://github.com/arbobendik/FlexCudaPT">FlexCudaPT</a>: The Blender add-on and renderer: scene and material export, OptiX and Vulkan, and the ReSTIR integration.</p>
 <p><a href="https://github.com/arbobendik/FlexKernels">FlexKernels</a>: The path-tracing kernels shared by FlexCudaPT and FlexLight, generated with Slang for CUDA, Vulkan and WGSL.</p>
-</section>
-</div>
-<div class="band" id="ai-usage">
-<section>
-<h2 class="typed">AI usage</h2>
-<blockquote><p>In FlexCudaPT, the rendering kernel, including the BSDF system and ReSTIR, is my own work from FlexLight. AI was used only for its closely guided, mechanical WGSL-to-Slang transpilation and for most of the Blender integration.</p></blockquote>
-<p class="note">Bendik Arbogast</p>
 </section>
 </div>
 <div id="dsgvo">

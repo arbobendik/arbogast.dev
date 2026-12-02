@@ -180,7 +180,7 @@ dd { margin: 0 0 .5rem; }
 <div class="menuBackground"></div>
 <header class="menu">
 <button id="theme" class="button" type="button" title="Switch between dark and light theme"><img id="themeIcon" alt="" src="icons/moon.webp"/></button>
-<a class="button github" href="https://github.com/arbobendik/flex-cuda-pt" title="flex-cuda-pt on GitHub"><img alt="GitHub" src="icons/github.webp"/></a>
+<a class="button github" href="https://github.com/arbobendik/FlexCudaPT" title="FlexCudaPT on GitHub"><img alt="GitHub" src="icons/github.webp"/></a>
 <a id="name" href="../" title="arbogast.dev"><p>Bendik</p><p id="familyName">Arbogast</p></a>
 <nav><a href="index.html#classroom">Classroom</a><a href="index.html#cornell">Cornell box</a><a href="index.html#showcase">Material baking showcase</a><a href="index.html#speed">Speed</a><a href="index.html#license">License</a></nav>
 </header>
@@ -191,7 +191,7 @@ dd { margin: 0 0 .5rem; }
 <h1 class="parity">Your .blend files, rendered unchanged</h1>
 <p class="subline">Cycles node materials render as they are: no conversion and no special materials.</p>
 <p>Every scene on this page renders from its original file, its materials untouched.</p>
-<p class="note">Not covered: thin film is not implemented, Principled hair renders as a diffuse approximation, volumes are homogeneous, and there is no motion blur.</p>
+<p class="note">Not covered: thin film, true displacement (shades as bump), panoramic cameras, motion blur, and vector grids in volume objects (world volumes are homogeneous).</p>
 <p>Flex is a Blender render engine on OptiX or Vulkan that path traces with FlexLight&#x27;s BSDFs and reuses paths with ReSTIR.</p>
 </div>
 <figure class="gallery"><span class="glow"><img src="img/showcase/cutout-render-flex_restir_on.webp" alt="Flex (ReSTIR) render"><img class="shadow" src="glow/img/showcase/cutout-render-flex_restir_on.webp" alt=""></span></figure>
@@ -201,7 +201,7 @@ dd { margin: 0 0 .5rem; }
 <section class="scene">
 <h2 class="typed">Classroom</h2>
 <p>A classroom in daylight: the sun enters through the windows, and most of the room is lit by light bouncing off its walls.</p>
-<p class="numbers">Equal time, <strong>9.9 s</strong> each. Flex’s error is <strong>3369.4×</strong> Cycles’. On average Flex renders this scene 45 % brighter than the Cycles reference, rendered as the .blend ships it: direct clamp 5.5, indirect clamp 3, glossy blur 1.2. So most of this error is Cycles’ clamping of the bright lamps and windows, not Flex noise: 84 % of it comes from the brightest 12 % of pixels.</p>
+<p class="numbers">Equal time, <strong>9.9 s</strong> each. Flex’s error is <strong>3369.4×</strong> Cycles’. On average Flex renders this scene 45 % brighter than the Cycles reference, rendered as the .blend ships it: direct clamp 5.5, indirect clamp 3, glossy blur 1.2. Over half of this error, 52 %, comes from Cycles’ clamping of lamps and windows, the pixels the reference holds between 0.5 and 2; the rest is 17-spp noise.</p>
 <div class="pair">
 <figure><span class="glow"><img src="img/classroom/equal-time-flex_restir_on.webp" alt="Classroom, Flex (ReSTIR), 9.5 s, 17 spp"><img class="shadow" src="glow/img/classroom/equal-time-flex_restir_on.webp" alt=""></span><figcaption>Flex (ReSTIR), 9.5 s, 17 spp</figcaption></figure>
 <figure><span class="glow"><img src="img/classroom/equal-time-cycles.webp" alt="Classroom, Cycles, 10.7 s"><img class="shadow" src="glow/img/classroom/equal-time-cycles.webp" alt=""></span><figcaption>Cycles, 10.7 s</figcaption></figure>
@@ -311,7 +311,7 @@ dd { margin: 0 0 .5rem; }
 <summary>Methods</summary>
 <dl>
 <dt>GPU</dt><dd>NVIDIA GeForce RTX 5090 Laptop GPU, low-power profile, enforced power limit 60 W of 95 W</dd>
-<dt>Flex</dt><dd>v0.4.684 (<a href="https://github.com/arbobendik/flex-cuda-pt/commit/a784420c513bcdd559c6b3dcde69a01bf6f6223d">a784420</a>)</dd>
+<dt>Flex</dt><dd>v0.4.684 (<a href="https://github.com/arbobendik/FlexCudaPT/commit/a784420c513bcdd559c6b3dcde69a01bf6f6223d">a784420</a>)</dd>
 <dt>Blender</dt><dd>5.3.0, Cycles on the same GPU</dd>
 <dt>Equal time</dt><dd>Both renderers get the same time budget per scene; Cycles’ time limit is the budget less its fixed cost.</dd>
 <dt>Error</dt><dd>relMSE against a Cycles reference rendered with many more samples.</dd>
@@ -323,7 +323,7 @@ dd { margin: 0 0 .5rem; }
 <div class="band" id="license">
 <section>
 <h2 class="typed">License</h2>
-<p>Flex is licensed under the GNU General Public License v3.0. <a href="https://github.com/arbobendik/flex-cuda-pt/blob/a784420c513bcdd559c6b3dcde69a01bf6f6223d/LICENSE.txt">LICENSE.txt</a></p>
+<p>Flex is licensed under the GNU General Public License v3.0. <a href="https://github.com/arbobendik/FlexCudaPT/blob/a784420c513bcdd559c6b3dcde69a01bf6f6223d/LICENSE.txt">LICENSE.txt</a></p>
 </section>
 </div>
 <div class="band" id="source">
@@ -337,7 +337,7 @@ dd { margin: 0 0 .5rem; }
 <section>
 <h2 class="typed">AI usage</h2>
 <blockquote><p>In FlexCudaPT, the rendering kernel, including the BSDF system and ReSTIR, is my own work from FlexLight. AI was used only for its closely guided, mechanical WGSL-to-Slang transpilation and for most of the Blender integration.</p></blockquote>
-<p class="note">Bendik Arbogast, course proposal</p>
+<p class="note">Bendik Arbogast</p>
 </section>
 </div>
 <div id="dsgvo">

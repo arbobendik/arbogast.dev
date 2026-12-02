@@ -182,7 +182,7 @@ dd { margin: 0 0 .5rem; }
 <button id="theme" class="button" type="button" title="Switch between dark and light theme"><img id="themeIcon" alt="" src="icons/moon.webp"/></button>
 <a class="button github" href="https://github.com/arbobendik/flex-cuda-pt" title="flex-cuda-pt on GitHub"><img alt="GitHub" src="icons/github.webp"/></a>
 <a id="name" href="../" title="arbogast.dev"><p>Bendik</p><p id="familyName">Arbogast</p></a>
-<nav><a href="index.html#classroom">Classroom</a><a href="index.html#showcase">Material baking showcase</a><a href="index.html#speed">Speed</a><a href="index.html#license">License</a></nav>
+<nav><a href="index.html#classroom">Classroom</a><a href="index.html#cornell">Cornell box</a><a href="index.html#showcase">Material baking showcase</a><a href="index.html#speed">Speed</a><a href="index.html#license">License</a></nav>
 </header>
 <main class="wrap">
 <div class="band" id="hero">
@@ -203,8 +203,20 @@ dd { margin: 0 0 .5rem; }
 <p>A classroom in daylight: the sun enters through the windows, and most of the room is lit by light bouncing off its walls.</p>
 <p class="numbers">Equal time, <strong>9.9 s</strong> each. Flex’s error is <strong>3369.4×</strong> Cycles’. On average Flex renders this scene 45 % brighter than the Cycles reference, rendered as the .blend ships it: direct clamp 5.5, indirect clamp 3, glossy blur 1.2. So most of this error is Cycles’ clamping of the bright lamps and windows, not Flex noise: 84 % of it comes from the brightest 12 % of pixels.</p>
 <div class="pair">
-<figure><span class="glow"><img src="img/classroom/equal-time-flex_restir_on.webp" alt="Classroom, Flex (ReSTIR)"><img class="shadow" src="glow/img/classroom/equal-time-flex_restir_on.webp" alt=""></span><figcaption>Flex (ReSTIR)</figcaption></figure>
-<figure><span class="glow"><img src="img/classroom/equal-time-cycles.webp" alt="Classroom, Cycles"><img class="shadow" src="glow/img/classroom/equal-time-cycles.webp" alt=""></span><figcaption>Cycles</figcaption></figure>
+<figure><span class="glow"><img src="img/classroom/equal-time-flex_restir_on.webp" alt="Classroom, Flex (ReSTIR), 9.5 s, 17 spp"><img class="shadow" src="glow/img/classroom/equal-time-flex_restir_on.webp" alt=""></span><figcaption>Flex (ReSTIR), 9.5 s, 17 spp</figcaption></figure>
+<figure><span class="glow"><img src="img/classroom/equal-time-cycles.webp" alt="Classroom, Cycles, 10.7 s"><img class="shadow" src="glow/img/classroom/equal-time-cycles.webp" alt=""></span><figcaption>Cycles, 10.7 s</figcaption></figure>
+</div>
+
+</section>
+</div>
+<div class="band" id="cornell">
+<section class="scene">
+<h2 class="typed">Cornell box</h2>
+<p>The Cornell box: a closed room lit from the ceiling, its colours bleeding from wall to wall.</p>
+<p class="numbers">Equal time, <strong>0.9 s</strong> each. Flex’s error is <strong>7.0×</strong> Cycles’. On average Flex renders this scene as bright as the Cycles reference, rendered as the .blend ships it: direct clamp off, indirect clamp off, glossy blur 1.0. Nothing is clamped here and the means match, so this is the clean case: the error is noise alone. Flex with ReSTIR off, not shown, overran this budget 1.20×.</p>
+<div class="pair">
+<figure><span class="glow"><img src="img/cornell/equal-time-flex_restir_on.webp" alt="Cornell box, Flex (ReSTIR), 1.0 s, 5 spp"><img class="shadow" src="glow/img/cornell/equal-time-flex_restir_on.webp" alt=""></span><figcaption>Flex (ReSTIR), 1.0 s, 5 spp</figcaption></figure>
+<figure><span class="glow"><img src="img/cornell/equal-time-cycles.webp" alt="Cornell box, Cycles, 1.0 s"><img class="shadow" src="glow/img/cornell/equal-time-cycles.webp" alt=""></span><figcaption>Cycles, 1.0 s</figcaption></figure>
 </div>
 
 </section>
@@ -215,8 +227,8 @@ dd { margin: 0 0 .5rem; }
 <p>Many Cycles node materials in one scene, lit by the sun.</p>
 <p class="numbers">Equal time, <strong>4.2 s</strong> each. Flex’s error is <strong>1428.0×</strong> Cycles’. On average Flex renders this scene 14 % darker than the Cycles reference, rendered as the .blend ships it: direct clamp off, indirect clamp 10, glossy blur 1.0. The darkening sits in the midtones and is a real difference between the renderers, not noise.</p>
 <div class="pair">
-<figure><span class="glow"><img src="img/showcase/equal-time-flex_restir_on.webp" alt="material baking showcase, Flex (ReSTIR)"><img class="shadow" src="glow/img/showcase/equal-time-flex_restir_on.webp" alt=""></span><figcaption>Flex (ReSTIR)</figcaption></figure>
-<figure><span class="glow"><img src="img/showcase/equal-time-cycles.webp" alt="material baking showcase, Cycles"><img class="shadow" src="glow/img/showcase/equal-time-cycles.webp" alt=""></span><figcaption>Cycles</figcaption></figure>
+<figure><span class="glow"><img src="img/showcase/equal-time-flex_restir_on.webp" alt="material baking showcase, Flex (ReSTIR), 4.0 s, 10 spp"><img class="shadow" src="glow/img/showcase/equal-time-flex_restir_on.webp" alt=""></span><figcaption>Flex (ReSTIR), 4.0 s, 10 spp</figcaption></figure>
+<figure><span class="glow"><img src="img/showcase/equal-time-cycles.webp" alt="material baking showcase, Cycles, 4.1 s"><img class="shadow" src="glow/img/showcase/equal-time-cycles.webp" alt=""></span><figcaption>Cycles, 4.1 s</figcaption></figure>
 </div>
 
 </section>
@@ -286,8 +298,9 @@ dd { margin: 0 0 .5rem; }
 <caption>NVIDIA GeForce RTX 5090 Laptop GPU, low-power profile, enforced power limit 60 W of 95 W. ms per frame, one sample per pixel; error ratio is Flex’s relMSE over Cycles’ at equal time; Flex vs reference is how much brighter or darker Flex renders the scene on average than the Cycles reference, a difference that is part of its error.</caption>
 <thead><tr><th>Scene</th><th>Flex, ReSTIR on</th><th>Flex, ReSTIR off</th><th>Cycles</th><th>Error ratio</th><th>Flex vs reference</th></tr></thead>
 <tbody>
-<tr><th scope="row">Classroom</th><td data-label="Flex, ReSTIR on">65.3 ms</td><td data-label="Flex, ReSTIR off">47.8 ms</td><td data-label="Cycles">19.8 ms</td><td data-label="Error ratio">3369.4×</td><td data-label="Flex vs reference">45 % brighter</td></tr>
-<tr><th scope="row">Material baking showcase</th><td data-label="Flex, ReSTIR on">120.7 ms</td><td data-label="Flex, ReSTIR off">49.9 ms</td><td data-label="Cycles">48.7 ms</td><td data-label="Error ratio">1428.0×</td><td data-label="Flex vs reference">14 % darker</td></tr>
+<tr><th scope="row">Classroom</th><td data-label="Flex, ReSTIR on">65.3 ms</td><td data-label="Flex, ReSTIR off">47.8 ms</td><td data-label="Cycles">19.8 ms</td><td data-label="Error ratio">3369.4×</td><td data-label="Flex vs reference">45 % brighter than the reference</td></tr>
+<tr><th scope="row">Cornell box</th><td data-label="Flex, ReSTIR on">7.5 ms</td><td data-label="Flex, ReSTIR off">3.1 ms</td><td data-label="Cycles">4.6 ms</td><td data-label="Error ratio">7.0×</td><td data-label="Flex vs reference">as bright as the reference</td></tr>
+<tr><th scope="row">Material baking showcase</th><td data-label="Flex, ReSTIR on">120.7 ms</td><td data-label="Flex, ReSTIR off">49.9 ms</td><td data-label="Cycles">48.7 ms</td><td data-label="Error ratio">1428.0×</td><td data-label="Flex vs reference">14 % darker than the reference</td></tr>
 </tbody>
 </table>
 </section>

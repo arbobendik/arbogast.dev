@@ -8,31 +8,46 @@
 /* only what arbogast.dev's style.css has no part for: the larger headline, the scenes' pairs, the cutouts and the speed table */
 #hero { padding-top: 7.5rem; }
 #hero h1 { font-size: 2.5em; }
-/* each scene's sections carry a larger pair, with its secondary pairs smaller in a row below it */
+/* each scene's sections carry a larger pair, with its secondary comparisons below it at the same width */
 .scene > .note { width: calc(100% - 4rem - min(45rem, 80vmin)); }
 .scene > .gallery { width: 45rem; max-width: min(45rem, 80vmin); }
-.frames, .cutouts { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-.pair { margin: 0; }
+.frames { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1rem; }
+.pair, .frames figure { margin: 0; }
 .pair > p { margin: 0 0 .5rem; text-align: left; }
-.pair figcaption { display: flex; justify-content: space-between; margin-top: .5rem; }
-.secondary { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem; font-size: .8em; }
-.secondary .frames { gap: .5rem; }
+.frames figcaption { margin-top: .5rem; }
+.secondary { display: grid; gap: 2rem; margin-top: 2rem; }
 figcaption, table { color: var(--text); text-align: left; }
 .gallery .pair img { aspect-ratio: auto; }
+/* a section with text alone, such as speed, license and source, sits centered */
+.subsection > .note:only-child { width: min(100%, 36rem); margin: 0 auto; }
+#speed table { width: 100%; }
 @media (max-width: 62.5rem), (max-aspect-ratio: 143/100) {
-  .scene > .note, .scene > .gallery { width: max(80vmin, 45vw); max-width: none; }
-  .secondary { grid-template-columns: 1fr; }
+  .scene > .note, .scene > .gallery, .subsection > .note:only-child { width: max(80vmin, 45vw); max-width: none; }
 }
 .outlined { position: relative; margin-top: 2rem; }
 .outlined > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 0 2px #111); }
 .outlined rect { fill: none; stroke: #fff; }
 .outlined text { fill: #fff; font-weight: 700; }
-.cutouts { grid-template-columns: repeat(3, 1fr); }
+.cutouts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
 .cutouts figure { display: flex; flex-direction: column; justify-content: flex-end; gap: .75rem; margin: 0; }
 .gallery.cutouts img { aspect-ratio: auto; }
 th, td { padding: .3rem .75rem; text-align: right; }
 th:first-child { text-align: left; }
 caption { caption-side: bottom; padding-top: .75rem; text-align: left; }
+/* too narrow for the table's columns, each scene's times stack under its name, each labelled */
+#speed > .note { container-type: inline-size; }
+@container (max-width: 32rem) {
+  #speed table { display: flex; flex-direction: column; }
+  #speed thead { display: none; }
+  #speed caption { order: 1; }
+  #speed td { display: flex; justify-content: space-between; gap: 1rem; padding-left: 0; padding-right: 0; }
+  #speed td::before { content: attr(data-label); }
+  #speed tr, #speed th { display: block; }
+  #speed th { padding: 1rem 0 .3rem; }
+}
+/* the links sit at the page's end, below every section, instead of fixed over the images */
+html { position: relative; }
+#dsgvo { position: absolute; }
 
 </style>
 <script>
@@ -119,19 +134,16 @@ window.addEventListener("DOMContentLoaded", () => {
 </div>
 <div class="gallery">
 <figure class="pair">
-<div class="frames"><span class="glow"><img src="img/showcase/render-flex.webp" alt="Showcase, Flex, ReSTIR on, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/render-flex.webp" alt="" loading="lazy"/></span><span class="glow"><img src="img/showcase/render-cycles.webp" alt="Showcase, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/render-cycles.webp" alt="" loading="lazy"/></span></div>
-<figcaption><span>Flex, ReSTIR on · 256 samples</span><span>Cycles · 256 samples</span></figcaption>
+<div class="frames"><figure><span class="glow"><img src="img/showcase/render-flex.webp" alt="Showcase, Flex, ReSTIR on, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/render-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 256 samples</figcaption></figure><figure><span class="glow"><img src="img/showcase/render-cycles.webp" alt="Showcase, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/render-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
 </figure>
 <div class="secondary">
 <figure class="pair">
 <p>Same sampling time</p>
-<div class="frames"><span class="glow"><img src="img/showcase/time-flex.webp" alt="Showcase, Flex, ReSTIR on, 143 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/time-flex.webp" alt="" loading="lazy"/></span><span class="glow"><img src="img/showcase/time-cycles.webp" alt="Showcase, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/time-cycles.webp" alt="" loading="lazy"/></span></div>
-<figcaption><span>Flex, ReSTIR on · 143 samples</span><span>Cycles · 256 samples</span></figcaption>
+<div class="frames"><figure><span class="glow"><img src="img/showcase/time-flex_restir_off.webp" alt="Showcase, Flex, ReSTIR off, 279 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/time-flex_restir_off.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR off · 279 samples</figcaption></figure><figure><span class="glow"><img src="img/showcase/time-flex.webp" alt="Showcase, Flex, ReSTIR on, 143 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/time-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 143 samples</figcaption></figure><figure><span class="glow"><img src="img/showcase/time-cycles.webp" alt="Showcase, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/time-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
 </figure>
 <figure class="pair">
 <p>Flex, ReSTIR off and on</p>
-<div class="frames"><span class="glow"><img src="img/showcase/render-flex_restir_off.webp" alt="Showcase, ReSTIR off, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/render-flex_restir_off.webp" alt="" loading="lazy"/></span><span class="glow"><img src="img/showcase/render-flex.webp" alt="Showcase, ReSTIR on, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/render-flex.webp" alt="" loading="lazy"/></span></div>
-<figcaption><span>ReSTIR off · 256 samples</span><span>ReSTIR on · 256 samples</span></figcaption>
+<div class="frames"><figure><span class="glow"><img src="img/showcase/render-flex_restir_off.webp" alt="Showcase, Flex, ReSTIR off, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/render-flex_restir_off.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR off · 256 samples</figcaption></figure><figure><span class="glow"><img src="img/showcase/render-flex.webp" alt="Showcase, Flex, ReSTIR on, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/render-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 256 samples</figcaption></figure></div>
 </figure>
 </div>
 </div>
@@ -143,14 +155,12 @@ window.addEventListener("DOMContentLoaded", () => {
 </div>
 <div class="gallery">
 <figure class="pair">
-<div class="frames"><span class="glow"><img src="img/classroom/render-flex.webp" alt="Classroom, Flex, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/classroom/render-flex.webp" alt="" loading="lazy"/></span><span class="glow"><img src="img/classroom/render-cycles.webp" alt="Classroom, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/classroom/render-cycles.webp" alt="" loading="lazy"/></span></div>
-<figcaption><span>Flex · 256 samples</span><span>Cycles · 256 samples</span></figcaption>
+<div class="frames"><figure><span class="glow"><img src="img/classroom/render-flex.webp" alt="Classroom, Flex, ReSTIR on, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/classroom/render-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 256 samples</figcaption></figure><figure><span class="glow"><img src="img/classroom/render-cycles.webp" alt="Classroom, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/classroom/render-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
 </figure>
 <div class="secondary">
 <figure class="pair">
 <p>Same sampling time</p>
-<div class="frames"><span class="glow"><img src="img/classroom/time-flex.webp" alt="Classroom, Flex, 57 samples" loading="lazy"/><img class="shadow" src="glow/img/classroom/time-flex.webp" alt="" loading="lazy"/></span><span class="glow"><img src="img/classroom/time-cycles.webp" alt="Classroom, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/classroom/time-cycles.webp" alt="" loading="lazy"/></span></div>
-<figcaption><span>Flex · 57 samples</span><span>Cycles · 256 samples</span></figcaption>
+<div class="frames"><figure><span class="glow"><img src="img/classroom/time-flex.webp" alt="Classroom, Flex, ReSTIR on, 57 samples" loading="lazy"/><img class="shadow" src="glow/img/classroom/time-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 57 samples</figcaption></figure><figure><span class="glow"><img src="img/classroom/time-cycles.webp" alt="Classroom, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/classroom/time-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
 </figure>
 </div>
 </div>
@@ -162,14 +172,12 @@ window.addEventListener("DOMContentLoaded", () => {
 </div>
 <div class="gallery">
 <figure class="pair">
-<div class="frames"><span class="glow"><img src="img/cornell/render-flex.webp" alt="Cornell box, Flex, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/cornell/render-flex.webp" alt="" loading="lazy"/></span><span class="glow"><img src="img/cornell/render-cycles.webp" alt="Cornell box, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/cornell/render-cycles.webp" alt="" loading="lazy"/></span></div>
-<figcaption><span>Flex · 256 samples</span><span>Cycles · 256 samples</span></figcaption>
+<div class="frames"><figure><span class="glow"><img src="img/cornell/render-flex.webp" alt="Cornell box, Flex, ReSTIR on, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/cornell/render-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 256 samples</figcaption></figure><figure><span class="glow"><img src="img/cornell/render-cycles.webp" alt="Cornell box, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/cornell/render-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
 </figure>
 <div class="secondary">
 <figure class="pair">
 <p>Same sampling time</p>
-<div class="frames"><span class="glow"><img src="img/cornell/time-flex.webp" alt="Cornell box, Flex, 96 samples" loading="lazy"/><img class="shadow" src="glow/img/cornell/time-flex.webp" alt="" loading="lazy"/></span><span class="glow"><img src="img/cornell/time-cycles.webp" alt="Cornell box, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/cornell/time-cycles.webp" alt="" loading="lazy"/></span></div>
-<figcaption><span>Flex · 96 samples</span><span>Cycles · 256 samples</span></figcaption>
+<div class="frames"><figure><span class="glow"><img src="img/cornell/time-flex.webp" alt="Cornell box, Flex, ReSTIR on, 96 samples" loading="lazy"/><img class="shadow" src="glow/img/cornell/time-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 96 samples</figcaption></figure><figure><span class="glow"><img src="img/cornell/time-cycles.webp" alt="Cornell box, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/cornell/time-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
 </figure>
 </div>
 </div>
@@ -181,14 +189,12 @@ window.addEventListener("DOMContentLoaded", () => {
 </div>
 <div class="gallery">
 <figure class="pair">
-<div class="frames"><span class="glow"><img src="img/glass/render-flex.webp" alt="Glass, Flex, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/glass/render-flex.webp" alt="" loading="lazy"/></span><span class="glow"><img src="img/glass/render-cycles.webp" alt="Glass, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/glass/render-cycles.webp" alt="" loading="lazy"/></span></div>
-<figcaption><span>Flex · 256 samples</span><span>Cycles · 256 samples</span></figcaption>
+<div class="frames"><figure><span class="glow"><img src="img/glass/render-flex.webp" alt="Glass, Flex, ReSTIR off, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/glass/render-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR off · 256 samples</figcaption></figure><figure><span class="glow"><img src="img/glass/render-cycles.webp" alt="Glass, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/glass/render-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
 </figure>
 <div class="secondary">
 <figure class="pair">
 <p>Same sampling time</p>
-<div class="frames"><span class="glow"><img src="img/glass/time-flex.webp" alt="Glass, Flex, 7402 samples" loading="lazy"/><img class="shadow" src="glow/img/glass/time-flex.webp" alt="" loading="lazy"/></span><span class="glow"><img src="img/glass/time-cycles.webp" alt="Glass, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/glass/time-cycles.webp" alt="" loading="lazy"/></span></div>
-<figcaption><span>Flex · 7402 samples</span><span>Cycles · 256 samples</span></figcaption>
+<div class="frames"><figure><span class="glow"><img src="img/glass/time-flex.webp" alt="Glass, Flex, ReSTIR off, 7402 samples" loading="lazy"/><img class="shadow" src="glow/img/glass/time-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR off · 7402 samples</figcaption></figure><figure><span class="glow"><img src="img/glass/time-cycles.webp" alt="Glass, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/glass/time-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
 </figure>
 </div>
 </div>
@@ -202,15 +208,15 @@ window.addEventListener("DOMContentLoaded", () => {
 <div class="gallery cutouts">
 <figure>
 <figcaption><b>1</b> Sun reflection on the ground</figcaption>
-<span class="glow"><img src="img/showcase/cutout-1-flex.webp" alt="Showcase, cutout 1, Flex" loading="lazy"/><img class="shadow" src="glow/img/showcase/cutout-1-flex.webp" alt="" loading="lazy"/></span><span class="glow"><img src="img/showcase/cutout-1-cycles.webp" alt="Showcase, cutout 1, Cycles" loading="lazy"/><img class="shadow" src="glow/img/showcase/cutout-1-cycles.webp" alt="" loading="lazy"/></span>
+<figure><span class="glow"><img src="img/showcase/cutout-1-flex.webp" alt="Showcase, cutout 1, Flex, ReSTIR on" loading="lazy"/><img class="shadow" src="glow/img/showcase/cutout-1-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 256 samples</figcaption></figure><figure><span class="glow"><img src="img/showcase/cutout-1-cycles.webp" alt="Showcase, cutout 1, Cycles" loading="lazy"/><img class="shadow" src="glow/img/showcase/cutout-1-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure>
 </figure>
 <figure>
 <figcaption><b>2</b> Sun highlights on the glass pane</figcaption>
-<span class="glow"><img src="img/showcase/cutout-2-flex.webp" alt="Showcase, cutout 2, Flex" loading="lazy"/><img class="shadow" src="glow/img/showcase/cutout-2-flex.webp" alt="" loading="lazy"/></span><span class="glow"><img src="img/showcase/cutout-2-cycles.webp" alt="Showcase, cutout 2, Cycles" loading="lazy"/><img class="shadow" src="glow/img/showcase/cutout-2-cycles.webp" alt="" loading="lazy"/></span>
+<figure><span class="glow"><img src="img/showcase/cutout-2-flex.webp" alt="Showcase, cutout 2, Flex, ReSTIR on" loading="lazy"/><img class="shadow" src="glow/img/showcase/cutout-2-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 256 samples</figcaption></figure><figure><span class="glow"><img src="img/showcase/cutout-2-cycles.webp" alt="Showcase, cutout 2, Cycles" loading="lazy"/><img class="shadow" src="glow/img/showcase/cutout-2-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure>
 </figure>
 <figure>
 <figcaption><b>3</b> Sun highlight in the monkey</figcaption>
-<span class="glow"><img src="img/showcase/cutout-3-flex.webp" alt="Showcase, cutout 3, Flex" loading="lazy"/><img class="shadow" src="glow/img/showcase/cutout-3-flex.webp" alt="" loading="lazy"/></span><span class="glow"><img src="img/showcase/cutout-3-cycles.webp" alt="Showcase, cutout 3, Cycles" loading="lazy"/><img class="shadow" src="glow/img/showcase/cutout-3-cycles.webp" alt="" loading="lazy"/></span>
+<figure><span class="glow"><img src="img/showcase/cutout-3-flex.webp" alt="Showcase, cutout 3, Flex, ReSTIR on" loading="lazy"/><img class="shadow" src="glow/img/showcase/cutout-3-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 256 samples</figcaption></figure><figure><span class="glow"><img src="img/showcase/cutout-3-cycles.webp" alt="Showcase, cutout 3, Cycles" loading="lazy"/><img class="shadow" src="glow/img/showcase/cutout-3-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure>
 </figure>
 </div>
 </section>

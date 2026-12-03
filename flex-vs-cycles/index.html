@@ -8,9 +8,9 @@
 /* only what arbogast.dev's style.css has no part for: the larger headline, the scenes' pairs, the cutouts and the speed table */
 #hero { padding-top: 7.5rem; }
 #hero h1 { font-size: 2.5em; }
-/* each scene's sections carry a larger pair, with its secondary comparisons below it at the same width */
-.scene > .note { width: calc(100% - 4rem - min(45rem, 80vmin)); }
-.scene > .gallery { width: 45rem; max-width: min(45rem, 80vmin); }
+/* each scene's line sits above its pairs, which span the section's full width, with its secondary comparisons below them */
+.scene, .scene:nth-of-type(even) { flex-direction: column; align-items: stretch; gap: 1.5rem; }
+.scene > .note, .scene > .gallery { width: 100%; max-width: none; }
 .frames { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1rem; }
 .pair, .frames figure { margin: 0; }
 .pair > p { margin: 0 0 .5rem; text-align: left; }
@@ -23,6 +23,11 @@ figcaption, table { color: var(--text); text-align: left; }
 #speed table { width: 100%; }
 @media (max-width: 62.5rem), (max-aspect-ratio: 143/100) {
   .scene > .note, .scene > .gallery, .subsection > .note:only-child { width: max(80vmin, 45vw); max-width: none; }
+  .scene, .scene:nth-of-type(even) { align-items: center; }
+}
+/* too narrow for three renders side by side, each takes its own row */
+@media (max-width: 48rem) {
+  .frames:has(> :nth-child(3)) { grid-auto-flow: row; }
 }
 .outlined { position: relative; margin-top: 2rem; }
 .outlined > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 0 2px #111); }

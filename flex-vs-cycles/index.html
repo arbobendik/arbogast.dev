@@ -4,10 +4,25 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <link href="../style.css" rel="stylesheet"/>
+<script src="../ocean.js"></script>
 <style>
 /* only what arbogast.dev's style.css has no part for: the larger headline, the scenes' pairs, the cutouts and the speed table */
-#hero { padding-top: 7.5rem; }
-#hero h1 { font-size: 2.5em; }
+/* the headline, its line and the GitHub button over the Showcase render, as wide as the section, cropped top and bottom where the window is too short for all of it */
+#hero { display: grid; padding-top: 7.5rem; }
+#hero > * { grid-area: 1 / 1; }
+#hero > .gallery { width: 100%; max-width: none; }
+#hero .glow > img { max-height: calc(100vh - 11rem); object-fit: cover; }
+#hero .glow > .shadow { max-height: calc((100vh - 11rem) * 1.42); }
+#hero > .note { z-index: 1; align-self: end; box-sizing: border-box; width: min(34rem, 55%); margin: 2rem; padding: 1.5rem 2rem; border-radius: .25rem;
+  background-color: color-mix(in srgb, var(--base) 75%, transparent); backdrop-filter: blur(1.5vmin); -webkit-backdrop-filter: blur(1.5vmin); }
+#hero h1 { font-size: 3em; margin-top: 0; }
+/* arbogast.dev's GitHub button, in the page with its name beside the icon */
+.cta { position: static; display: inline-flex; gap: .75rem; width: auto; padding: 0 1.25rem 0 .5rem; color: #fff; font-size: 1.1rem; text-shadow: none; text-decoration: none; }
+.cta img { width: 2.25rem; }
+/* the feature strip across the section, each item its title above its line */
+#features > .note { width: 100%; }
+#features ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.5rem 3rem; }
+#features strong { display: block; margin-bottom: .4rem; color: var(--name); font-size: 1.25rem; }
 /* each scene's line sits above its pairs, which span the section's full width, with its secondary comparisons below them */
 .scene, .scene:nth-of-type(even) { flex-direction: column; align-items: stretch; gap: 1.5rem; }
 .scene > .note, .scene > .gallery { width: 100%; max-width: none; }
@@ -18,16 +33,18 @@
 .secondary { display: grid; gap: 2rem; margin-top: 2rem; }
 figcaption, table { color: var(--text); text-align: left; }
 .gallery .pair img { aspect-ratio: auto; }
-/* a section with text alone, such as speed, license and source, sits centered */
-.subsection > .note:only-child { width: min(100%, 36rem); margin: 0 auto; }
 #speed table { width: 100%; }
 @media (max-width: 62.5rem), (max-aspect-ratio: 143/100) {
-  .scene > .note, .scene > .gallery, .subsection > .note:only-child { width: max(80vmin, 45vw); max-width: none; }
+  .scene > .note, .scene > .gallery, #features > .note { width: max(80vmin, 45vw); max-width: none; }
+  #hero { grid-template-columns: max(80vmin, 45vw); justify-content: center; gap: 2rem; }
+  #hero > * { grid-area: auto; }
+  #hero > .note { width: auto; margin: 0; padding: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  #hero h1 { font-size: 2.25em; }
   .scene, .scene:nth-of-type(even) { align-items: center; }
 }
-/* too narrow for three renders side by side, each takes its own row */
+/* too narrow for renders side by side, each takes its own row */
 @media (max-width: 48rem) {
-  .frames:has(> :nth-child(3)) { grid-auto-flow: row; }
+  .frames { grid-auto-flow: row; }
 }
 .outlined { position: relative; margin-top: 2rem; }
 .outlined > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 0 2px #111); }
@@ -63,6 +80,8 @@ const IMAGE_FORMAT = "webp";
 const PATH_ICONS = "../icons/";
 const TYPING_START = 400;
 const TYPING_INTERVAL = 100;
+// Where arbogast.dev's ocean.js lights the water: the window's top left, from where the page's text casts its shadows.
+const LIGHT = { x: 0, y: 0 };
 
 // The theme arbogast.dev keeps, set before the dom is loaded to avoid flashing the wrong colors.
 let darkMode = (localStorage.getItem("darkMode") ?? String(matchMedia("(prefers-color-scheme: dark)").matches)) === "true";
@@ -106,6 +125,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     Array.from(document.getElementsByClassName("typed")).forEach(typeHeader);
+    drawOcean(LIGHT);
   }
 });
 
@@ -114,6 +134,11 @@ window.addEventListener("DOMContentLoaded", () => {
 </head>
 <body>
 <div id="background"></div>
+<canvas id="ocean"></canvas>
+<div id="sea">
+<canvas id="seat"></canvas>
+</div>
+<div id="spheal" hidden></div>
 <button id="darkMode" class="button" title="Switch between dark and light theme"><img id="darkModeIcon" alt="light/dark" src="../icons/moon.webp"/></button>
 <a id="iconContainer" class="button gitHubIcon" title="FlexCudaPT on GitHub" href="https://github.com/arbobendik/FlexCudaPT"><img class="gitHubIcon" alt="GitHub" src="../icons/github.webp"/></a>
 <a id="name" title="Home" href="../"><p>Bendik</p><p id="familyName">Arbogast</p></a>
@@ -129,8 +154,19 @@ window.addEventListener("DOMContentLoaded", () => {
 <div class="note">
 <h1 class="typed">Switch the engine. Keep your scene.</h1>
 <p>Flex renders your existing Cycles materials and node trees as they are: no conversion, no special materials.</p>
+<a class="button gitHubIcon cta" href="https://github.com/arbobendik/FlexCudaPT"><img alt="" src="../icons/github.webp"/>FlexCudaPT on GitHub</a>
 </div>
 <div class="gallery"><span class="glow"><img src="img/showcase/render-flex.webp" alt="Showcase rendered with Flex" loading="lazy"/><img class="shadow" src="glow/img/showcase/render-flex.webp" alt="" loading="lazy"/></span></div>
+</section>
+<section id="features" class="subsection">
+<div class="note">
+<ul>
+<li><strong>Your Cycles materials</strong>Node trees render as they are, no conversion.</li>
+<li><strong>ReSTIR path reuse</strong>Paths are reused across pixels and samples with ReSTIR PT Enhanced.</li>
+<li><strong>OptiX and Vulkan</strong>OptiX on RTX by default, or Vulkan with ray queries.</li>
+<li><strong>Open source, GPL v3</strong>The source is on GitHub under the GNU General Public License v3.</li>
+</ul>
+</div>
 </section>
 <section id="showcase" class="subsection scene">
 <div class="note">

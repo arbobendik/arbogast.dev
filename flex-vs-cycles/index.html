@@ -13,6 +13,8 @@
 #hero > .gallery { width: 100%; max-width: none; }
 #hero .glow > img { max-height: calc(100vh - 11rem); object-fit: cover; }
 #hero .glow > .shadow { max-height: calc((100vh - 11rem) * 1.42); }
+/* the hero's render stays as it is when hovered */
+#hero .glow:hover > img:first-child { transform: none; }
 #hero > .note { z-index: 1; align-self: end; box-sizing: border-box; width: min(34rem, 55%); margin: 2rem; padding: 1.5rem 2rem; border-radius: .25rem;
   background-color: color-mix(in srgb, var(--base) 75%, transparent); backdrop-filter: blur(1.5vmin); -webkit-backdrop-filter: blur(1.5vmin); }
 #hero h1 { font-size: 3em; margin-top: 0; }
@@ -23,24 +25,24 @@
 #features > .note { width: 100%; }
 #features ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.5rem 3rem; }
 #features strong { display: block; margin-bottom: .4rem; color: var(--name); font-size: 1.25rem; }
-/* each scene's line sits above its pairs, which span the section's full width, with its secondary comparisons below them */
-.scene, .scene:nth-of-type(even) { flex-direction: column; align-items: stretch; gap: 1.5rem; }
-.scene > .note, .scene > .gallery { width: 100%; max-width: none; }
+/* each comparison's title sits above its scenes' pairs, which span the section's full width, one below the other */
+.comparison, .comparison:nth-of-type(even) { flex-direction: column; align-items: stretch; gap: 1.5rem; }
+.comparison > .note, .comparison > .gallery { width: 100%; max-width: none; }
 .frames { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1rem; }
 .pair, .frames figure { margin: 0; }
 .pair > p { margin: 0 0 .5rem; text-align: left; }
 .frames figcaption { margin-top: .5rem; }
-.secondary { display: grid; gap: 2rem; margin-top: 2rem; }
+.comparison > .gallery { display: grid; gap: 2rem; }
 figcaption, table { color: var(--text); text-align: left; }
 .gallery .pair img { aspect-ratio: auto; }
 #speed table { width: 100%; }
 @media (max-width: 62.5rem), (max-aspect-ratio: 143/100) {
-  .scene > .note, .scene > .gallery, #features > .note { width: max(80vmin, 45vw); max-width: none; }
+  .comparison > .note, .comparison > .gallery, #features > .note { width: max(80vmin, 45vw); max-width: none; }
   #hero { grid-template-columns: max(80vmin, 45vw); justify-content: center; gap: 2rem; }
   #hero > * { grid-area: auto; }
   #hero > .note { width: auto; margin: 0; padding: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
   #hero h1 { font-size: 2.25em; }
-  .scene, .scene:nth-of-type(even) { align-items: center; }
+  .comparison, .comparison:nth-of-type(even) { align-items: center; }
 }
 /* too narrow for renders side by side, each takes its own row */
 @media (max-width: 48rem) {
@@ -142,7 +144,7 @@ window.addEventListener("DOMContentLoaded", () => {
 <button id="darkMode" class="button" title="Switch between dark and light theme"><img id="darkModeIcon" alt="light/dark" src="../icons/moon.webp"/></button>
 <a id="iconContainer" class="button gitHubIcon" title="FlexCudaPT on GitHub" href="https://github.com/arbobendik/FlexCudaPT"><img class="gitHubIcon" alt="GitHub" src="../icons/github.webp"/></a>
 <a id="name" title="Home" href="../"><p>Bendik</p><p id="familyName">Arbogast</p></a>
-<nav id="nav"><a href="#showcase">Showcase</a><a href="#classroom">Classroom</a><a href="#cornell">Cornell box</a><a href="#glass">Glass</a><a href="#upclose">Up close</a><a href="#speed">Speed</a><a href="#license">License</a><a href="#source">Source</a></nav>
+<nav id="nav"><a href="#samples">Same samples</a><a href="#time">Same sampling time</a><a href="#restir">ReSTIR off and on</a><a href="#upclose">Up close</a><a href="#speed">Speed</a><a href="#license">License</a><a href="#source">Source</a></nav>
 <div id="dsgvo">
 <a href="../?page=datenschutzerklaerung">Datenschutzerklärung</a>
 <a href="../?page=impressum">Impressum</a>
@@ -168,76 +170,53 @@ window.addEventListener("DOMContentLoaded", () => {
 </ul>
 </div>
 </section>
-<section id="showcase" class="subsection scene">
+<section id="samples" class="subsection comparison">
 <div class="note">
-<h2 class="typed">Showcase</h2>
-<p>Many Cycles node materials in one scene, lit by the sun.</p>
+<h2 class="typed">Same samples</h2>
 </div>
 <div class="gallery">
 <figure class="pair">
+<p><b>Showcase</b> Many Cycles node materials in one scene, lit by the sun.</p>
 <div class="frames"><figure><span class="glow"><img src="img/showcase/render-flex.webp" alt="Showcase, Flex, ReSTIR on, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/render-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 256 samples</figcaption></figure><figure><span class="glow"><img src="img/showcase/render-cycles.webp" alt="Showcase, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/render-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
 </figure>
-<div class="secondary">
 <figure class="pair">
-<p>Same sampling time</p>
+<p><b>Cornell box</b> The Cornell box, its colours bleeding from wall to wall. Cornell box, after the Cornell University Program of Computer Graphics.</p>
+<div class="frames"><figure><span class="glow"><img src="img/cornell/render-flex.webp" alt="Cornell box, Flex, ReSTIR on, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/cornell/render-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 256 samples</figcaption></figure><figure><span class="glow"><img src="img/cornell/render-cycles.webp" alt="Cornell box, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/cornell/render-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
+</figure>
+<figure class="pair">
+<p><b>Glass</b> A tinted glass on a table, colouring the light that passes through it.</p>
+<div class="frames"><figure><span class="glow"><img src="img/glass/render-flex.webp" alt="Glass, Flex, ReSTIR off, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/glass/render-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR off · 256 samples</figcaption></figure><figure><span class="glow"><img src="img/glass/render-cycles.webp" alt="Glass, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/glass/render-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
+</figure>
+</div>
+</section>
+<section id="time" class="subsection comparison">
+<div class="note">
+<h2 class="typed">Same sampling time</h2>
+</div>
+<div class="gallery">
+<figure class="pair">
+<p><b>Showcase</b> Many Cycles node materials in one scene, lit by the sun.</p>
 <div class="frames"><figure><span class="glow"><img src="img/showcase/time-flex_restir_off.webp" alt="Showcase, Flex, ReSTIR off, 279 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/time-flex_restir_off.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR off · 279 samples</figcaption></figure><figure><span class="glow"><img src="img/showcase/time-flex.webp" alt="Showcase, Flex, ReSTIR on, 143 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/time-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 143 samples</figcaption></figure><figure><span class="glow"><img src="img/showcase/time-cycles.webp" alt="Showcase, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/time-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
 </figure>
 <figure class="pair">
-<p>Flex, ReSTIR off and on</p>
-<div class="frames"><figure><span class="glow"><img src="img/showcase/render-flex_restir_off.webp" alt="Showcase, Flex, ReSTIR off, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/render-flex_restir_off.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR off · 256 samples</figcaption></figure><figure><span class="glow"><img src="img/showcase/render-flex.webp" alt="Showcase, Flex, ReSTIR on, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/render-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 256 samples</figcaption></figure></div>
-</figure>
-</div>
-</div>
-</section>
-<section id="classroom" class="subsection scene">
-<div class="note">
-<h2 class="typed">Classroom</h2>
-<p>A classroom in daylight, lit mostly by light bouncing off its walls. Christophe Seux, CC0.</p>
-</div>
-<div class="gallery">
-<figure class="pair">
-<div class="frames"><figure><span class="glow"><img src="img/classroom/render-flex.webp" alt="Classroom, Flex, ReSTIR on, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/classroom/render-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 256 samples</figcaption></figure><figure><span class="glow"><img src="img/classroom/render-cycles.webp" alt="Classroom, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/classroom/render-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
-</figure>
-<div class="secondary">
-<figure class="pair">
-<p>Same sampling time</p>
-<div class="frames"><figure><span class="glow"><img src="img/classroom/time-flex.webp" alt="Classroom, Flex, ReSTIR on, 57 samples" loading="lazy"/><img class="shadow" src="glow/img/classroom/time-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 57 samples</figcaption></figure><figure><span class="glow"><img src="img/classroom/time-cycles.webp" alt="Classroom, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/classroom/time-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
-</figure>
-</div>
-</div>
-</section>
-<section id="cornell" class="subsection scene">
-<div class="note">
-<h2 class="typed">Cornell box</h2>
-<p>The Cornell box, its colours bleeding from wall to wall. Cornell box, after the Cornell University Program of Computer Graphics.</p>
-</div>
-<div class="gallery">
-<figure class="pair">
-<div class="frames"><figure><span class="glow"><img src="img/cornell/render-flex.webp" alt="Cornell box, Flex, ReSTIR on, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/cornell/render-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 256 samples</figcaption></figure><figure><span class="glow"><img src="img/cornell/render-cycles.webp" alt="Cornell box, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/cornell/render-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
-</figure>
-<div class="secondary">
-<figure class="pair">
-<p>Same sampling time</p>
+<p><b>Cornell box</b> The Cornell box, its colours bleeding from wall to wall. Cornell box, after the Cornell University Program of Computer Graphics.</p>
 <div class="frames"><figure><span class="glow"><img src="img/cornell/time-flex.webp" alt="Cornell box, Flex, ReSTIR on, 96 samples" loading="lazy"/><img class="shadow" src="glow/img/cornell/time-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 96 samples</figcaption></figure><figure><span class="glow"><img src="img/cornell/time-cycles.webp" alt="Cornell box, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/cornell/time-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
 </figure>
-</div>
-</div>
-</section>
-<section id="glass" class="subsection scene">
-<div class="note">
-<h2 class="typed">Glass</h2>
-<p>A tinted glass on a table, colouring the light that passes through it.</p>
-</div>
-<div class="gallery">
 <figure class="pair">
-<div class="frames"><figure><span class="glow"><img src="img/glass/render-flex.webp" alt="Glass, Flex, ReSTIR off, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/glass/render-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR off · 256 samples</figcaption></figure><figure><span class="glow"><img src="img/glass/render-cycles.webp" alt="Glass, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/glass/render-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
-</figure>
-<div class="secondary">
-<figure class="pair">
-<p>Same sampling time</p>
+<p><b>Glass</b> A tinted glass on a table, colouring the light that passes through it.</p>
 <div class="frames"><figure><span class="glow"><img src="img/glass/time-flex.webp" alt="Glass, Flex, ReSTIR off, 7402 samples" loading="lazy"/><img class="shadow" src="glow/img/glass/time-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR off · 7402 samples</figcaption></figure><figure><span class="glow"><img src="img/glass/time-cycles.webp" alt="Glass, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/glass/time-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
 </figure>
 </div>
+</section>
+<section id="restir" class="subsection comparison">
+<div class="note">
+<h2 class="typed">ReSTIR off and on</h2>
+</div>
+<div class="gallery">
+<figure class="pair">
+<p><b>Showcase</b> Many Cycles node materials in one scene, lit by the sun.</p>
+<div class="frames"><figure><span class="glow"><img src="img/showcase/render-flex_restir_off.webp" alt="Showcase, Flex, ReSTIR off, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/render-flex_restir_off.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR off · 256 samples</figcaption></figure><figure><span class="glow"><img src="img/showcase/render-flex.webp" alt="Showcase, Flex, ReSTIR on, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/render-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 256 samples</figcaption></figure></div>
+</figure>
 </div>
 </section>
 <section id="upclose" class="subsection">
@@ -265,7 +244,7 @@ window.addEventListener("DOMContentLoaded", () => {
 <div class="note">
 <h2 class="typed">Speed</h2>
 <table>
-<caption>Milliseconds per sample, sampling time only, NVIDIA GeForce RTX 5090 Laptop GPU at 95 W, enforced 93.64–95 W.</caption>
+<caption>Milliseconds per sample, sampling time only.</caption>
 <thead><tr><th>Scene</th><th>Flex, ReSTIR on</th><th>Flex, ReSTIR off</th><th>Cycles</th></tr></thead>
 <tbody>
 <tr><th scope="row">Showcase</th><td data-label="Flex, ReSTIR on">64.3 ms</td><td data-label="Flex, ReSTIR off">32.9 ms</td><td data-label="Cycles">36.3 ms</td></tr>

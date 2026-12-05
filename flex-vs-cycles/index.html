@@ -53,13 +53,14 @@ figcaption, table { color: var(--text); text-align: left; }
   #hero > .note { width: auto; margin: 0; padding: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
   #hero h1 { font-size: 2.25em; }
   .comparison, .comparison:nth-of-type(even), .stacked, .stacked:nth-of-type(even) { align-items: center; }
+  #upclose > .outlined { width: max(80vmin, 45vw); }
 }
 /* too narrow for renders side by side, each takes its own row */
 @media (max-width: 48rem) {
   .frames { grid-auto-flow: row; }
 }
 /* up close: the outlined render first, at most half the section, then one row per cutout, Flex beside Cycles, each at least its own pixels wide */
-#upclose > .outlined { width: min(100%, 48rem); }
+#upclose > .outlined { width: min(100%, 48rem); align-self: center; }
 .outlined { position: relative; }
 .outlined > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 0 2px #111); }
 .outlined rect { fill: none; stroke: #fff; }
@@ -174,7 +175,7 @@ window.addEventListener("DOMContentLoaded", () => {
 <p>Flex is a GPU path tracer for Blender. It renders your existing Cycles materials and node trees as they are: no conversion, no special materials.</p>
 <a class="button gitHubIcon cta" href="https://github.com/arbobendik/FlexCudaPT"><img alt="" src="../icons/github.webp"/>FlexCudaPT on GitHub</a>
 </div>
-<div class="gallery"><span class="glow" style="--ratio: 2560 / 1600"><img src="img/showcase/render-flex.webp" alt="Showcase rendered with Flex" loading="eager" fetchpriority="high"/><img class="shadow" src="glow/img/showcase/render-flex.webp" alt="" loading="eager" fetchpriority="high"/></span></div>
+<div class="gallery"><span class="glow" style="--ratio: 2560 / 1600"><img src="img/showcase/render-flex.webp" alt="Showcase rendered with Flex" loading="eager" fetchpriority="high"/><img class="shadow" src="glow/img/showcase/render-flex.webp" alt="" loading="eager"/></span></div>
 </section>
 <section id="features" class="subsection">
 <div class="note">
@@ -238,7 +239,7 @@ window.addEventListener("DOMContentLoaded", () => {
 <section id="upclose" class="subsection stacked">
 <div class="note">
 <h2 class="typed">Showcase, up close</h2>
-<p>Flex left, Cycles right, 256 samples each, cut from the same pixels.</p>
+<p>Flex first, Cycles second, 256 samples each, cut from the same pixels.</p>
 </div>
 <div class="gallery sheet outlined"><span class="glow" style="--ratio: 2560 / 1600"><img src="img/showcase/render-flex.webp" alt="Showcase, Flex" loading="lazy"/><img class="shadow" src="glow/img/showcase/render-flex.webp" alt="" loading="lazy"/></span><svg viewBox="0 0 2560 1600" stroke-width="8" font-size="114" aria-hidden="true"><rect x="300" y="1360" width="320" height="240"/><text x="320" y="1408">1</text><rect x="420" y="0" width="520" height="390"/><text x="452" y="78">2</text><rect x="1255" y="700" width="420" height="315"/><text x="1281" y="763">3</text></svg></div>
 <div class="gallery cutouts">

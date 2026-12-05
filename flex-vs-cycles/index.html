@@ -46,6 +46,8 @@ figcaption, table { color: var(--text); text-align: left; }
 /* every image keeps its own aspect ratio, given with its glow, from before it loads */
 .gallery .glow > img { aspect-ratio: var(--ratio); }
 #speed table { width: 100%; }
+/* up close: the outlined render first, at most 48rem, centred; the narrow layout below sets its width, then one row per cutout, Flex beside Cycles, each at least its own pixels wide */
+#upclose > .outlined { width: min(100%, 48rem); align-self: center; }
 @media (max-width: 62.5rem), (max-aspect-ratio: 143/100) {
   .comparison > .note, .comparison > .gallery, .stacked > .note, .stacked > .gallery, #features > .note { width: max(80vmin, 45vw); max-width: none; }
   #hero { grid-template-columns: max(80vmin, 45vw); justify-content: center; gap: 2rem; }
@@ -59,8 +61,6 @@ figcaption, table { color: var(--text); text-align: left; }
 @media (max-width: 48rem) {
   .frames { grid-auto-flow: row; }
 }
-/* up close: the outlined render first, at most half the section, then one row per cutout, Flex beside Cycles, each at least its own pixels wide */
-#upclose > .outlined { width: min(100%, 48rem); align-self: center; }
 .outlined { position: relative; }
 .outlined > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 0 2px #111); }
 .outlined rect { fill: none; stroke: #fff; }

@@ -5,88 +5,82 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <link href="../Roboto.woff2" rel="preload" as="font" type="font/woff2" crossorigin/>
 <link href="../style.css" rel="stylesheet"/>
-<script src="../ocean.js"></script>
 <style>
-/* only what arbogast.dev's style.css has no part for: the larger headline, the scenes' pairs, the cutouts and the speed table */
+/* the page's own look over arbogast.dev's style.css, which gives the header, the buttons, the theme and its colours: a calm plain background instead of the ocean, one centred column, cards */
 /* arbogast.dev's font, preloaded, under its own name so style.css's swapping face never applies: used only where it is there for the first frame, so the text never reflows when it arrives */
 @font-face { font-family: "RobotoPage"; src: local("Roboto"), url("../Roboto.woff2") format("woff2"); font-display: optional; }
 html * { font-family: "RobotoPage", sans-serif; }
-/* text set flush left: justified lines leave wide gaps in short paragraphs */
-.note p { text-align: left; }
-/* the headline, its line and the GitHub button over the Showcase render, as wide as the section, cropped top and bottom where the window is too short for all of it */
-#hero { display: grid; padding-top: 7.5rem; }
-#hero > * { grid-area: 1 / 1; }
-#hero > .gallery { width: 100%; max-width: none; }
-#hero .glow > img { max-height: calc(100vh - 11rem); object-fit: cover; }
-#hero .glow > .shadow { max-height: calc((100vh - 11rem) * 1.42); }
-/* the hero's render stays as it is when hovered */
-#hero .glow:hover > img:first-child { transform: none; }
-#hero > .note { z-index: 1; align-self: end; box-sizing: border-box; width: min(34rem, 55%); margin: 2rem; padding: 1.5rem 2rem; border-radius: .25rem;
-  background-color: color-mix(in srgb, var(--base) 75%, transparent); backdrop-filter: blur(1.5vmin); -webkit-backdrop-filter: blur(1.5vmin); }
-#hero h1 { font-size: 3em; margin-top: 0; }
+html { --page: #f3f8fa; --card: #ffffffb0; --line: #28282820; --accent: #17627a; --soft: #5c6c72; background: var(--page); }
+html[data-theme="dark"] { --page: #0b0b12; --card: #ffffff0c; --line: #ffffff24; --accent: #a5dcec; --soft: #8a8a96; }
+#home { margin: 0; padding-top: 5rem; text-align: left; }
+#home * { text-shadow: none; }
+/* every section: one column of at most 72rem, the same gap above each, larger than any gap inside it */
+.band { box-sizing: border-box; max-width: 75rem; margin: 0 auto; padding: 5.5rem 1.5rem 0; }
+.band > h2 { margin: 0 0 .5rem; font-size: 2rem; line-height: 1.2; color: var(--name); }
+.band > h2 + p, .lead { margin: 0 0 2.5rem; max-width: 65ch; font-size: 1.125rem; line-height: 1.6; color: var(--soft); }
+h3 { margin: 0 0 .35rem; font-size: 1.125rem; color: var(--name); }
+#home p, #home li { line-height: 1.6; }
+/* the hero: the headline, its line and the buttons beside the Showcase render; stacked on narrow windows, the render last */
+#hero { display: grid; grid-template-columns: 5fr 6fr; gap: 3.5rem; align-items: center; padding-top: 4rem; }
+#hero h1 { margin: 0 0 1.5rem; font-size: clamp(2.5rem, 4.6vw, 3.75rem); line-height: 1.1; color: var(--name); }
+#hero .lead { margin-bottom: 2.5rem; font-size: 1.25rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+/* arbogast.dev's GitHub button, in the page with its name beside the icon; the second action a plain outlined link */
+.cta { position: static; display: inline-flex; gap: .75rem; width: auto; height: 3.25rem; padding: 0 1.5rem 0 .6rem; color: #fff; font-size: 1.1rem; font-weight: 500; text-decoration: none; }
+.cta img { width: 2.25rem; }
+.more { display: inline-flex; align-items: center; height: 3.25rem; padding: 0 1.25rem; border: 1px solid var(--line); border-radius: .5rem; color: var(--name); text-decoration: none; }
+.more:hover { border-color: var(--accent); color: var(--accent); }
 /* a typed heading's full text keeps its room, hidden, with the text typed so far over it, see typeHeader in page.js */
 .typed[data-typed] { position: relative; visibility: hidden; }
 .typed[data-typed]::before { content: attr(data-typed); position: absolute; inset: 0; visibility: visible; }
-/* arbogast.dev's GitHub button, in the page with its name beside the icon */
-.cta { position: static; display: inline-flex; gap: .75rem; width: auto; padding: 0 1.25rem 0 .5rem; color: #fff; font-size: 1.1rem; text-shadow: none; text-decoration: none; }
-.cta img { width: 2.25rem; }
-/* the feature strip across the section, each item its title above its line */
-#features > .note { width: 100%; }
-#features ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.5rem 3rem; }
-#features strong { display: block; margin-bottom: .4rem; color: var(--name); font-size: 1.25rem; }
-/* every section after the hero: its title above its content, which spans the section's full width, one below the other, no side to side */
-.comparison, .comparison:nth-of-type(even), .stacked, .stacked:nth-of-type(even) { flex-direction: column; align-items: stretch; gap: 1.5rem; }
-.comparison > .note, .comparison > .gallery, .stacked > .note, .stacked > .gallery { width: 100%; max-width: none; }
-.frames { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1rem; }
-.pair, .frames figure { margin: 0; }
-.pair > p { margin: 0 0 .5rem; text-align: left; }
-.frames figcaption { margin-top: .5rem; }
-.comparison > .gallery { display: grid; gap: 2rem; }
-figcaption, table { color: var(--text); text-align: left; }
-/* every image keeps its own aspect ratio, given with its glow, from before it loads */
-.gallery .glow > img { aspect-ratio: var(--ratio); }
-#speed table { width: 100%; }
-/* up close: the outlined render first, at most 48rem, centred; the narrow layout below sets its width, then one row per cutout, Flex beside Cycles, each at least its own pixels wide */
-#upclose > .outlined { width: min(100%, 48rem); align-self: center; }
-@media (max-width: 62.5rem), (max-aspect-ratio: 143/100) {
-  .comparison > .note, .comparison > .gallery, .stacked > .note, .stacked > .gallery, #features > .note { width: max(80vmin, 45vw); max-width: none; }
-  #hero { grid-template-columns: max(80vmin, 45vw); justify-content: center; gap: 2rem; }
-  #hero > * { grid-area: auto; }
-  #hero > .note { width: auto; margin: 0; padding: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
-  #hero h1 { font-size: 2.25em; }
-  .comparison, .comparison:nth-of-type(even), .stacked, .stacked:nth-of-type(even) { align-items: center; }
-  #upclose > .outlined { width: max(80vmin, 45vw); }
-}
-/* too narrow for renders side by side, each takes its own row */
-@media (max-width: 48rem) {
-  .frames { grid-auto-flow: row; }
-}
-.outlined { position: relative; }
+/* every image keeps its own aspect ratio from before it loads; rounded, on a soft shadow, still when hovered */
+.shot { display: block; width: 100%; height: auto; aspect-ratio: var(--ratio); border-radius: .6rem; box-shadow: 0 .6rem 2rem -0.6rem var(--shadow-dark); }
+/* cards: the features, what renders, the speed table */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
+.cards > li, .card { box-sizing: border-box; padding: 1.5rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--card); }
+.cards p { margin: 0; color: var(--soft); }
+/* a scene's renders side by side under its name and line, no wider than their shape needs at 24rem tall, each captioned under it */
+.pair { margin: 0 0 3rem; }
+.pair > p { margin: 0 0 1rem; max-width: 65ch; color: var(--soft); }
+.frames { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1.25rem; max-width: calc(var(--fit) * 24rem); }
+.frames figure { margin: 0; }
+figcaption { margin-top: .6rem; font-size: .95rem; color: var(--soft); }
+/* up close: the outlined render, then one row per cutout */
+.outlined { position: relative; max-width: 44rem; margin: 0 0 2.5rem; }
 .outlined > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 0 2px #111); }
 .outlined rect { fill: none; stroke: #fff; }
 .outlined text { fill: #fff; font-weight: 700; }
-.cutouts { display: grid; gap: 2rem; }
-.cutouts > figure { margin: 0; }
-.cutouts > figure > figcaption { margin-bottom: .5rem; }
-th, td { padding: .3rem .75rem; text-align: right; }
+.cutouts > figure { margin: 0 0 2.5rem; }
+.cutouts > figure > figcaption { margin: 0 0 .75rem; font-size: 1.05rem; color: var(--name); }
+/* the speed table in its card, numbers right aligned in tabular figures */
+#speed table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: .7rem .75rem; text-align: right; color: var(--text); border-bottom: 1px solid var(--line); }
 th:first-child { text-align: left; }
-caption { caption-side: bottom; padding-top: .75rem; text-align: left; }
-/* too narrow for the table's columns, each scene's times stack under its name, each labelled */
-#speed > .note { container-type: inline-size; }
-@container (max-width: 32rem) {
-  #speed table { display: flex; flex-direction: column; }
-  #speed thead { display: none; }
-  #speed caption { order: 1; }
-  #speed td { display: flex; justify-content: space-between; gap: 1rem; padding-left: 0; padding-right: 0; }
-  #speed td::before { content: attr(data-label); }
-  #speed tr, #speed th { display: block; }
-  #speed th { padding: 1rem 0 .3rem; }
-}
-/* ocean.js's ice sheet canvas has nothing to hold on this page (no spheal), so it keeps no size, not even before ocean.js runs */
-#seat { width: 0; height: 0; }
-/* the links sit at the page's end, below every section, instead of fixed over the images */
+tbody tr:last-child > * { border-bottom: 0; }
+caption { caption-side: bottom; padding-top: 1rem; text-align: left; color: var(--soft); }
+/* the closing band: get Flex, then the licence and the sources small */
+#get { text-align: center; }
+#get .lead { margin-inline: auto; }
+#get .actions { justify-content: center; }
+.fine { margin-top: 4rem; padding: 2rem 1.5rem 3rem; border-top: 1px solid var(--line); font-size: .95rem; color: var(--soft); }
+.fine p { margin: .3rem 0; }
+/* the legal links sit at the page's end, below every section */
 html { position: relative; }
-#dsgvo { position: absolute; }
+#dsgvo { position: static; padding: 0 0 2rem; text-align: center; }
+@media (max-width: 56rem) {
+  #hero { grid-template-columns: 1fr; gap: 2.5rem; padding-top: 2.5rem; }
+  .band { padding-top: 4rem; }
+  #nav { display: none; }
+}
+/* too narrow for renders side by side, each takes its own row; the table's columns stack under each scene's name, each labelled */
+@media (max-width: 40rem) {
+  .frames { grid-auto-flow: row; }
+  #speed table, #speed tbody { display: block; }
+  #speed thead { display: none; }
+  #speed tr { display: block; padding: .5rem 0; border-bottom: 1px solid var(--line); }
+  #speed th, #speed td { display: flex; justify-content: space-between; gap: 1rem; padding: .25rem 0; border: 0; }
+  #speed td::before { content: attr(data-label); color: var(--soft); }
+}
 
 </style>
 <script>
@@ -97,8 +91,6 @@ const IMAGE_FORMAT = "webp";
 const PATH_ICONS = "../icons/";
 const TYPING_START = 400;
 const TYPING_INTERVAL = 100;
-// Where arbogast.dev's ocean.js lights the water: the window's top left, from where the page's text casts its shadows.
-const LIGHT = { x: 0, y: 0 };
 
 // The theme arbogast.dev keeps, set before the dom is loaded to avoid flashing the wrong colors.
 let darkMode = (localStorage.getItem("darkMode") ?? String(matchMedia("(prefers-color-scheme: dark)").matches)) === "true";
@@ -144,7 +136,6 @@ window.addEventListener("DOMContentLoaded", () => {
 
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     Array.from(document.getElementsByClassName("typed")).forEach(typeHeader);
-    drawOcean(LIGHT);
   }
 });
 
@@ -152,134 +143,123 @@ window.addEventListener("DOMContentLoaded", () => {
 <title>Bendik Arbogast - Flex vs Cycles</title>
 </head>
 <body>
-<div id="background"></div>
-<canvas id="ocean"></canvas>
-<div id="sea">
-<canvas id="seat"></canvas>
-</div>
-<div id="spheal" hidden></div>
 <button id="darkMode" class="button" title="Switch between dark and light theme"><img id="darkModeIcon" alt="light/dark" src="../icons/moon.webp"/></button>
 <a id="iconContainer" class="button gitHubIcon" title="FlexCudaPT on GitHub" href="https://github.com/arbobendik/FlexCudaPT"><img class="gitHubIcon" alt="GitHub" src="../icons/github.webp"/></a>
 <a id="name" title="Home" href="../"><p>Bendik</p><p id="familyName">Arbogast</p></a>
-<nav id="nav"><a href="#samples">Same samples</a><a href="#time">Same sampling time</a><a href="#restir">ReSTIR off and on</a><a href="#upclose">Up close</a><a href="#speed">Speed</a><a href="#license">License</a><a href="#source">Source</a></nav>
-<div id="dsgvo">
-<a href="../?page=datenschutzerklaerung">Datenschutzerklärung</a>
-<a href="../?page=impressum">Impressum</a>
-</div>
+<nav id="nav"><a href="#upclose">Up close</a><a href="#samples">Same samples</a><a href="#time">Same sampling time</a><a href="#speed">Speed</a><a href="#renders">What renders</a><a href="#get">Get Flex</a></nav>
 <div id="container">
 <div id="home">
 <div class="menuBackground"></div>
-<section id="hero" class="subsection">
-<div class="note">
+<section id="hero" class="band">
+<div>
 <h1 class="typed">Switch the engine. Keep your scene.</h1>
-<p>Flex is a GPU path tracer for Blender. It renders your existing Cycles materials and node trees as they are: no conversion, no special materials.</p>
-<a class="button gitHubIcon cta" href="https://github.com/arbobendik/FlexCudaPT"><img alt="" src="../icons/github.webp"/>FlexCudaPT on GitHub</a>
+<p class="lead">Flex is a GPU path tracer for Blender. It renders your existing Cycles materials and node trees as they are: no conversion, no special materials.</p>
+<div class="actions"><a class="button gitHubIcon cta" href="https://github.com/arbobendik/FlexCudaPT"><img alt="" src="../icons/github.webp"/>FlexCudaPT on GitHub</a><a class="more" href="#upclose">See it against Cycles</a></div>
 </div>
-<div class="gallery"><span class="glow" style="--ratio: 2560 / 1600"><img src="img/showcase/render-flex.webp" alt="Showcase rendered with Flex" loading="eager" fetchpriority="high"/><img class="shadow" src="glow/img/showcase/render-flex.webp" alt="" loading="eager"/></span></div>
+<img class="shot" style="--ratio: 2560 / 1600" src="img/showcase/render-flex.webp" alt="Showcase rendered with Flex" loading="eager" fetchpriority="high"/>
 </section>
-<section id="features" class="subsection">
-<div class="note">
-<ul>
-<li><strong>Your Cycles materials</strong>Node trees render as they are, no conversion.</li>
-<li><strong>ReSTIR path reuse</strong>Paths are reused across pixels and samples with ReSTIR PT Enhanced.</li>
-<li><strong>OptiX and Vulkan</strong>OptiX by default, or Vulkan with ray queries.</li>
-<li><strong>Open source, GPL v3</strong>The source is on GitHub under the GNU General Public License v3.</li>
+<section id="features" class="band">
+<ul class="cards">
+<li><h3>Your Cycles materials</h3><p>Node trees render as they are, no conversion.</p></li>
+<li><h3>ReSTIR path reuse</h3><p>Paths are reused across pixels and samples with ReSTIR PT Enhanced.</p></li>
+<li><h3>OptiX and Vulkan</h3><p>OptiX by default, or Vulkan with ray queries.</p></li>
+<li><h3>Open source, GPL v3</h3><p>The source is on GitHub under the GNU General Public License v3.</p></li>
 </ul>
-</div>
 </section>
-<section id="samples" class="subsection comparison">
-<div class="note">
-<h2 class="typed">Same samples</h2>
-</div>
-<div class="gallery">
-<figure class="pair">
-<p><b>Showcase</b> Many Cycles node materials in one scene, lit by the sun.</p>
-<div class="frames"><figure><span class="glow" style="--ratio: 2560 / 1600"><img src="img/showcase/render-flex.webp" alt="Showcase, Flex, ReSTIR on, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/render-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 256 samples</figcaption></figure><figure><span class="glow" style="--ratio: 2560 / 1600"><img src="img/showcase/render-cycles.webp" alt="Showcase, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/render-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
-</figure>
-<figure class="pair">
-<p><b>Cornell box</b> Colours bleeding from wall to wall. After Cornell University PCG.</p>
-<div class="frames"><figure><span class="glow" style="--ratio: 1160 / 1090"><img src="img/cornell/render-flex.webp" alt="Cornell box, Flex, ReSTIR on, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/cornell/render-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 256 samples</figcaption></figure><figure><span class="glow" style="--ratio: 1160 / 1090"><img src="img/cornell/render-cycles.webp" alt="Cornell box, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/cornell/render-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
-</figure>
-<figure class="pair">
-<p><b>Glass</b> Flex carries the glass&#x27;s colour into its shadow.</p>
-<div class="frames"><figure><span class="glow" style="--ratio: 2560 / 1600"><img src="img/glass/render-flex.webp" alt="Glass, Flex, ReSTIR off, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/glass/render-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR off · 256 samples</figcaption></figure><figure><span class="glow" style="--ratio: 2560 / 1600"><img src="img/glass/render-cycles.webp" alt="Glass, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/glass/render-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
-</figure>
-</div>
-</section>
-<section id="time" class="subsection comparison">
-<div class="note">
-<h2 class="typed">Same sampling time</h2>
-</div>
-<div class="gallery">
-<figure class="pair">
-<p><b>Showcase</b></p>
-<div class="frames"><figure><span class="glow" style="--ratio: 2560 / 1600"><img src="img/showcase/time-flex_restir_off.webp" alt="Showcase, Flex, ReSTIR off, 277 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/time-flex_restir_off.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR off · 277 samples</figcaption></figure><figure><span class="glow" style="--ratio: 2560 / 1600"><img src="img/showcase/time-flex.webp" alt="Showcase, Flex, ReSTIR on, 142 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/time-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 142 samples</figcaption></figure><figure><span class="glow" style="--ratio: 2560 / 1600"><img src="img/showcase/time-cycles.webp" alt="Showcase, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/time-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
-</figure>
-<figure class="pair">
-<p><b>Cornell box</b></p>
-<div class="frames"><figure><span class="glow" style="--ratio: 1160 / 1090"><img src="img/cornell/time-flex.webp" alt="Cornell box, Flex, ReSTIR on, 110 samples" loading="lazy"/><img class="shadow" src="glow/img/cornell/time-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 110 samples</figcaption></figure><figure><span class="glow" style="--ratio: 1160 / 1090"><img src="img/cornell/time-cycles.webp" alt="Cornell box, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/cornell/time-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
-</figure>
-<figure class="pair">
-<p><b>Glass</b></p>
-<div class="frames"><figure><span class="glow" style="--ratio: 2560 / 1600"><img src="img/glass/time-flex.webp" alt="Glass, Flex, ReSTIR off, 7786 samples" loading="lazy"/><img class="shadow" src="glow/img/glass/time-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR off · 7786 samples</figcaption></figure><figure><span class="glow" style="--ratio: 2560 / 1600"><img src="img/glass/time-cycles.webp" alt="Glass, Cycles, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/glass/time-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
-</figure>
-</div>
-</section>
-<section id="restir" class="subsection comparison">
-<div class="note">
-<h2 class="typed">ReSTIR off and on</h2>
-</div>
-<div class="gallery">
-<figure class="pair">
-<p><b>Showcase</b></p>
-<div class="frames"><figure><span class="glow" style="--ratio: 2560 / 1600"><img src="img/showcase/render-flex_restir_off.webp" alt="Showcase, Flex, ReSTIR off, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/render-flex_restir_off.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR off · 256 samples</figcaption></figure><figure><span class="glow" style="--ratio: 2560 / 1600"><img src="img/showcase/render-flex.webp" alt="Showcase, Flex, ReSTIR on, 256 samples" loading="lazy"/><img class="shadow" src="glow/img/showcase/render-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 256 samples</figcaption></figure></div>
-</figure>
-</div>
-</section>
-<section id="upclose" class="subsection stacked">
-<div class="note">
-<h2 class="typed">Showcase, up close</h2>
-<p>Flex first, Cycles second, 256 samples each, cut from the same pixels.</p>
-</div>
-<div class="gallery sheet outlined"><span class="glow" style="--ratio: 2560 / 1600"><img src="img/showcase/render-flex.webp" alt="Showcase, Flex" loading="lazy"/><img class="shadow" src="glow/img/showcase/render-flex.webp" alt="" loading="lazy"/></span><svg viewBox="0 0 2560 1600" stroke-width="8" font-size="114" aria-hidden="true"><rect x="300" y="1360" width="320" height="240"/><text x="320" y="1408">1</text><rect x="420" y="0" width="520" height="390"/><text x="452" y="78">2</text><rect x="1255" y="700" width="420" height="315"/><text x="1281" y="763">3</text></svg></div>
-<div class="gallery cutouts">
+<section id="upclose" class="band">
+<h2 class="typed">Up close</h2>
+<p>Where the two engines differ most: sunlight through glass and off rough ground. Flex first, Cycles second, 256 samples each, cut from the same pixels.</p>
+<div class="outlined"><img class="shot" style="--ratio: 2560 / 1600" src="img/showcase/render-flex.webp" alt="Showcase, Flex" loading="lazy"/><svg viewBox="0 0 2560 1600" stroke-width="8" font-size="114" aria-hidden="true"><rect x="300" y="1360" width="320" height="240"/><text x="320" y="1408">1</text><rect x="420" y="0" width="520" height="390"/><text x="452" y="78">2</text><rect x="1255" y="700" width="420" height="315"/><text x="1281" y="763">3</text></svg></div>
+<div class="cutouts">
 <figure>
 <figcaption><b>1</b> Sun reflection on the ground</figcaption>
-<div class="frames"><figure><span class="glow" style="--ratio: 320 / 240"><img src="img/showcase/cutout-1-flex.webp" alt="Showcase, cutout 1, Flex, ReSTIR on" loading="lazy"/><img class="shadow" src="glow/img/showcase/cutout-1-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 256 samples</figcaption></figure><figure><span class="glow" style="--ratio: 320 / 240"><img src="img/showcase/cutout-1-cycles.webp" alt="Showcase, cutout 1, Cycles" loading="lazy"/><img class="shadow" src="glow/img/showcase/cutout-1-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
+<div class="frames" style="--fit: 2.67"><figure><img class="shot" style="--ratio: 320 / 240" src="img/showcase/cutout-1-flex.webp" alt="Showcase, cutout 1, Flex" loading="lazy"/><figcaption>Flex · 256 samples</figcaption></figure><figure><img class="shot" style="--ratio: 320 / 240" src="img/showcase/cutout-1-cycles.webp" alt="Showcase, cutout 1, Cycles" loading="lazy"/><figcaption>Cycles · 256 samples</figcaption></figure></div>
 </figure>
 <figure>
 <figcaption><b>2</b> Sun highlights on the glass pane</figcaption>
-<div class="frames"><figure><span class="glow" style="--ratio: 520 / 390"><img src="img/showcase/cutout-2-flex.webp" alt="Showcase, cutout 2, Flex, ReSTIR on" loading="lazy"/><img class="shadow" src="glow/img/showcase/cutout-2-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 256 samples</figcaption></figure><figure><span class="glow" style="--ratio: 520 / 390"><img src="img/showcase/cutout-2-cycles.webp" alt="Showcase, cutout 2, Cycles" loading="lazy"/><img class="shadow" src="glow/img/showcase/cutout-2-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
+<div class="frames" style="--fit: 2.67"><figure><img class="shot" style="--ratio: 520 / 390" src="img/showcase/cutout-2-flex.webp" alt="Showcase, cutout 2, Flex" loading="lazy"/><figcaption>Flex · 256 samples</figcaption></figure><figure><img class="shot" style="--ratio: 520 / 390" src="img/showcase/cutout-2-cycles.webp" alt="Showcase, cutout 2, Cycles" loading="lazy"/><figcaption>Cycles · 256 samples</figcaption></figure></div>
 </figure>
 <figure>
 <figcaption><b>3</b> Sun highlight in the monkey</figcaption>
-<div class="frames"><figure><span class="glow" style="--ratio: 420 / 315"><img src="img/showcase/cutout-3-flex.webp" alt="Showcase, cutout 3, Flex, ReSTIR on" loading="lazy"/><img class="shadow" src="glow/img/showcase/cutout-3-flex.webp" alt="" loading="lazy"/></span><figcaption>Flex, ReSTIR on · 256 samples</figcaption></figure><figure><span class="glow" style="--ratio: 420 / 315"><img src="img/showcase/cutout-3-cycles.webp" alt="Showcase, cutout 3, Cycles" loading="lazy"/><img class="shadow" src="glow/img/showcase/cutout-3-cycles.webp" alt="" loading="lazy"/></span><figcaption>Cycles · 256 samples</figcaption></figure></div>
+<div class="frames" style="--fit: 2.67"><figure><img class="shot" style="--ratio: 420 / 315" src="img/showcase/cutout-3-flex.webp" alt="Showcase, cutout 3, Flex" loading="lazy"/><figcaption>Flex · 256 samples</figcaption></figure><figure><img class="shot" style="--ratio: 420 / 315" src="img/showcase/cutout-3-cycles.webp" alt="Showcase, cutout 3, Cycles" loading="lazy"/><figcaption>Cycles · 256 samples</figcaption></figure></div>
 </figure>
 </div>
 </section>
-<section id="speed" class="subsection stacked">
-<div class="note">
+<section id="samples" class="band">
+<h2 class="typed">Same samples</h2>
+<p>256 samples per pixel in each engine, no denoiser, the scene files as they are.</p>
+<figure class="pair">
+<p><b>Showcase</b> Many Cycles node materials in one scene, lit by the sun.</p>
+<div class="frames" style="--fit: 3.20"><figure><img class="shot" style="--ratio: 2560 / 1600" src="img/showcase/render-flex.webp" alt="Showcase, Flex, 256 samples" loading="lazy"/><figcaption>Flex · 256 samples</figcaption></figure><figure><img class="shot" style="--ratio: 2560 / 1600" src="img/showcase/render-cycles.webp" alt="Showcase, Cycles, 256 samples" loading="lazy"/><figcaption>Cycles · 256 samples</figcaption></figure></div>
+</figure>
+<figure class="pair">
+<p><b>Classroom</b> A classroom in daylight, lit mostly by light bouncing off its walls. Christophe Seux, CC0.</p>
+<div class="frames" style="--fit: 3.56"><figure><img class="shot" style="--ratio: 1920 / 1080" src="img/classroom/render-flex.webp" alt="Classroom, Flex, 256 samples" loading="lazy"/><figcaption>Flex · 256 samples</figcaption></figure><figure><img class="shot" style="--ratio: 1920 / 1080" src="img/classroom/render-cycles.webp" alt="Classroom, Cycles, 256 samples" loading="lazy"/><figcaption>Cycles · 256 samples</figcaption></figure></div>
+</figure>
+<figure class="pair">
+<p><b>Cornell box</b> Colours bleeding from wall to wall. After Cornell University PCG.</p>
+<div class="frames" style="--fit: 2.13"><figure><img class="shot" style="--ratio: 1160 / 1090" src="img/cornell/render-flex.webp" alt="Cornell box, Flex, 256 samples" loading="lazy"/><figcaption>Flex · 256 samples</figcaption></figure><figure><img class="shot" style="--ratio: 1160 / 1090" src="img/cornell/render-cycles.webp" alt="Cornell box, Cycles, 256 samples" loading="lazy"/><figcaption>Cycles · 256 samples</figcaption></figure></div>
+</figure>
+<figure class="pair">
+<p><b>Glass</b> Flex carries the glass&#x27;s colour into its shadow.</p>
+<div class="frames" style="--fit: 3.20"><figure><img class="shot" style="--ratio: 2560 / 1600" src="img/glass/render-flex.webp" alt="Glass, Flex, 256 samples" loading="lazy"/><figcaption>Flex · 256 samples</figcaption></figure><figure><img class="shot" style="--ratio: 2560 / 1600" src="img/glass/render-cycles.webp" alt="Glass, Cycles, 256 samples" loading="lazy"/><figcaption>Cycles · 256 samples</figcaption></figure></div>
+</figure>
+</section>
+<section id="time" class="band">
+<h2 class="typed">Same sampling time</h2>
+<p>Cycles at 256 samples, Flex given the same sampling time.</p>
+<figure class="pair">
+<p><b>Showcase</b></p>
+<div class="frames" style="--fit: 3.20"><figure><img class="shot" style="--ratio: 2560 / 1600" src="img/showcase/time-flex.webp" alt="Showcase, Flex, 292 samples" loading="lazy"/><figcaption>Flex · 292 samples</figcaption></figure><figure><img class="shot" style="--ratio: 2560 / 1600" src="img/showcase/time-cycles.webp" alt="Showcase, Cycles, 256 samples" loading="lazy"/><figcaption>Cycles · 256 samples</figcaption></figure></div>
+</figure>
+<figure class="pair">
+<p><b>Cornell box</b></p>
+<div class="frames" style="--fit: 2.13"><figure><img class="shot" style="--ratio: 1160 / 1090" src="img/cornell/time-flex.webp" alt="Cornell box, Flex, 251 samples" loading="lazy"/><figcaption>Flex · 251 samples</figcaption></figure><figure><img class="shot" style="--ratio: 1160 / 1090" src="img/cornell/time-cycles.webp" alt="Cornell box, Cycles, 256 samples" loading="lazy"/><figcaption>Cycles · 256 samples</figcaption></figure></div>
+</figure>
+<figure class="pair">
+<p><b>Glass</b></p>
+<div class="frames" style="--fit: 3.20"><figure><img class="shot" style="--ratio: 2560 / 1600" src="img/glass/time-flex.webp" alt="Glass, Flex, 7229 samples" loading="lazy"/><figcaption>Flex · 7229 samples</figcaption></figure><figure><img class="shot" style="--ratio: 2560 / 1600" src="img/glass/time-cycles.webp" alt="Glass, Cycles, 256 samples" loading="lazy"/><figcaption>Cycles · 256 samples</figcaption></figure></div>
+</figure>
+</section>
+<section id="speed" class="band">
 <h2 class="typed">Speed</h2>
+<p>How long one sample per pixel takes in each engine, once both are warm.</p>
+<div class="card">
 <table>
-<caption>Milliseconds per sample, sampling time only; lower is faster. ReSTIR on costs more per sample and converges faster, as the same sampling time renders show.</caption>
-<thead><tr><th>Scene</th><th>Flex, ReSTIR off</th><th>Flex, ReSTIR on</th><th>Cycles</th></tr></thead>
+<caption>Milliseconds per sample, sampling time only; lower is faster.</caption>
+<thead><tr><th>Scene</th><th>Flex</th><th>Cycles</th></tr></thead>
 <tbody>
-<tr><th scope="row">Showcase</th><td data-label="Flex, ReSTIR off">33.7 ms</td><td data-label="Flex, ReSTIR on">65.6 ms</td><td data-label="Cycles">38.1 ms</td></tr>
-<tr><th scope="row">Cornell box</th><td data-label="Flex, ReSTIR off">6.8 ms</td><td data-label="Flex, ReSTIR on">18.3 ms</td><td data-label="Cycles">5.7 ms</td></tr>
-<tr><th scope="row">Glass</th><td data-label="Flex, ReSTIR off">12.7 ms</td><td data-label="Flex, ReSTIR on">34.3 ms</td><td data-label="Cycles">395.9 ms</td></tr>
+<tr><th scope="row">Classroom</th><td data-label="Flex">83.8 ms</td><td data-label="Cycles">32.4 ms</td></tr>
+<tr><th scope="row">Cornell box</th><td data-label="Flex">10.0 ms</td><td data-label="Cycles">7.0 ms</td></tr>
+<tr><th scope="row">Glass</th><td data-label="Flex">14.8 ms</td><td data-label="Cycles">438.7 ms</td></tr>
 </tbody>
 </table>
 </div>
 </section>
-<section id="closing" class="subsection stacked">
-<div class="note">
-<h2 id="license" class="typed">License</h2>
-<p>Flex is licensed under the GNU General Public License v3.0. <a href="https://github.com/arbobendik/FlexCudaPT/blob/e43ab72cdd3475d9fb9028c6de036c3fd4d60fa3/LICENSE.txt">LICENSE.txt</a></p>
-<h2 id="source" class="typed">Source</h2>
+<section id="renders" class="band">
+<h2 class="typed">What renders</h2>
+<p>From the FlexCudaPT readme of the measured release.</p>
+<ul class="cards">
+<li><h3>Geometry and lights</h3><p>Meshes, hair strands and curves, lights and the world, through perspective and orthographic cameras with Cycles&#x27; depth of field.</p></li>
+<li><h3>Principled materials</h3><p>Coat, sheen, anisotropy, translucency, subsurface scattering, Principled Hair and Toon, with normal and bump maps.</p></li>
+<li><h3>Volumes</h3><p>Absorbing, scattering and emitting media, constant or by node trees, smoke domains and volume objects&#x27; float grids.</p></li>
+<li><h3>Not yet</h3><p>Panoramic cameras, a volume object&#x27;s vector grids and true displacement, which shades as a bump.</p></li>
+</ul>
+</section>
+<section id="get" class="band">
+<h2 class="typed">Get Flex</h2>
+<p>Flex is a Blender extension for RTX GPUs with OptiX, or any GPU with Vulkan ray queries. Install the release, then select Flex as the render engine.</p>
+<div class="actions"><a class="button gitHubIcon cta" href="https://github.com/arbobendik/FlexCudaPT"><img alt="" src="../icons/github.webp"/>FlexCudaPT on GitHub</a><a class="more" href="https://github.com/arbobendik/FlexCudaPT/releases/latest">Download the latest release</a></div>
+</section>
+<footer id="closing" class="band fine">
+<p id="license">Flex is licensed under the GNU General Public License v3.0. <a href="https://github.com/arbobendik/FlexCudaPT/blob/e43ab72cdd3475d9fb9028c6de036c3fd4d60fa3/LICENSE.txt">LICENSE.txt</a></p>
 <p><a href="https://github.com/arbobendik/FlexCudaPT">FlexCudaPT</a>: The Blender add-on and renderer: scene and material export, OptiX and Vulkan, and the ReSTIR integration.</p>
 <p><a href="https://github.com/arbobendik/FlexKernels">FlexKernels</a>: The path-tracing kernels shared by FlexCudaPT and FlexLight, generated with Slang for CUDA, Vulkan and WGSL.</p>
+</footer>
+<div id="dsgvo">
+<a href="../?page=datenschutzerklaerung">Datenschutzerklärung</a>
+<a href="../?page=impressum">Impressum</a>
 </div>
-</section>
 </div>
 </div>
 </body>

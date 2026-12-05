@@ -81,6 +81,8 @@ caption { caption-side: bottom; padding-top: .75rem; text-align: left; }
   #speed tr, #speed th { display: block; }
   #speed th { padding: 1rem 0 .3rem; }
 }
+/* ocean.js's ice sheet canvas has nothing to hold on this page (no spheal), so it keeps no size, not even before ocean.js runs */
+#seat { width: 0; height: 0; }
 /* the links sit at the page's end, below every section, instead of fixed over the images */
 html { position: relative; }
 #dsgvo { position: absolute; }
@@ -268,15 +270,11 @@ window.addEventListener("DOMContentLoaded", () => {
 </table>
 </div>
 </section>
-<section id="license" class="subsection stacked">
+<section id="closing" class="subsection stacked">
 <div class="note">
-<h2 class="typed">License</h2>
+<h2 id="license" class="typed">License</h2>
 <p>Flex is licensed under the GNU General Public License v3.0. <a href="https://github.com/arbobendik/FlexCudaPT/blob/9a0283376a5c61ef862540e269abf0e0e838e3bd/LICENSE.txt">LICENSE.txt</a></p>
-</div>
-</section>
-<section id="source" class="subsection stacked">
-<div class="note">
-<h2 class="typed">Source</h2>
+<h2 id="source" class="typed">Source</h2>
 <p><a href="https://github.com/arbobendik/FlexCudaPT">FlexCudaPT</a>: The Blender add-on and renderer: scene and material export, OptiX and Vulkan, and the ReSTIR integration.</p>
 <p><a href="https://github.com/arbobendik/FlexKernels">FlexKernels</a>: The path-tracing kernels shared by FlexCudaPT and FlexLight, generated with Slang for CUDA, Vulkan and WGSL.</p>
 </div>

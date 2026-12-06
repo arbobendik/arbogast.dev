@@ -158,11 +158,21 @@ window.addEventListener("DOMContentLoaded", () => {
       input.value = Math.min(100, Math.max(0, (event.clientX - box.left) / box.width * 100));
       split();
     };
+    // A finger moves the split only once it has moved more sideways than up or down, or on a tap: a vertical swipe scrolls the page and leaves it.
+    let start = null, sideways = false;
     frame.addEventListener("pointerdown", (event) => {
       frame.setPointerCapture(event.pointerId);
-      follow(event);
+      start = event; sideways = event.pointerType !== "touch";
+      if (sideways) follow(event);
     });
-    frame.addEventListener("pointermove", (event) => frame.hasPointerCapture(event.pointerId) && follow(event));
+    frame.addEventListener("pointermove", (event) => {
+      if (!frame.hasPointerCapture(event.pointerId)) return;
+      sideways ||= Math.abs(event.clientX - start.clientX) > Math.abs(event.clientY - start.clientY);
+      if (sideways) follow(event);
+    });
+    frame.addEventListener("pointerup", (event) => {
+      if (!sideways && Math.abs(event.clientY - start.clientY) < 8) follow(event);
+    });
     input.addEventListener("input", split);
     split();
   }

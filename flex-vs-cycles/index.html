@@ -39,17 +39,17 @@ h3 { margin: 0 0 .35rem; font-size: 1.125rem; color: var(--name); }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
 .cards > li, .card { box-sizing: border-box; padding: 1.5rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--card); }
 .cards p { margin: 0; color: var(--soft); }
-/* sliders: every frame the same shape, Flex over Cycles, shown left of the handle; the range input lies over the frame, unseen, and takes the drag */
+/* sliders: every frame the same shape, Flex over Cycles, shown left of the handle; the frame takes the press and the drag (page.js), its unseen range input the keyboard */
 .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.5rem 1.5rem; }
 .sliders.three { grid-template-columns: repeat(3, 1fr); }
 .slider { margin: 0; }
-.slider .frame { --split: 50%; --at: 50; position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: .6rem; box-shadow: 0 .6rem 2rem -0.6rem var(--shadow-dark); }
+.slider .frame { --split: 50%; --at: 50; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: .6rem; box-shadow: 0 .6rem 2rem -0.6rem var(--shadow-dark); }
 .three .frame { aspect-ratio: 4 / 3; }
-.slider img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.slider img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .slider .over { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
 .slider i { position: absolute; top: 0; bottom: 0; left: var(--split); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 .4rem #000a; pointer-events: none; }
 .slider i::after { content: "\2194"; position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin: -1.125rem; border-radius: 50%; background: #fff; color: #222; font-style: normal; }
-.slider input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.slider input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
 .slider .frame:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tag { position: absolute; bottom: .6rem; padding: .15rem .6rem; border-radius: .4rem; background: #000a; color: #fff; font-size: .9rem; pointer-events: none; }
 /* a label fades out as the handle nears its edge, where it would name the other render */
@@ -145,13 +145,24 @@ window.addEventListener("DOMContentLoaded", () => {
     updateStyle();
   });
 
-  // A slider's handle sets how much of its frame shows Flex.
-  for (let input of document.querySelectorAll(".slider input")) {
-    // Set once on load too: a browser may restore the handle's last place. --at is the same number without a unit, for the labels' fade.
+  // A slider's frame shows Flex left of where it is pressed or dragged, the handle exactly under the pointer; its range input keeps the keyboard.
+  // --at is the split without a unit, for the labels' fade. Set once on load too: a browser may restore the input's last value.
+  for (let frame of document.querySelectorAll(".slider .frame")) {
+    let input = frame.querySelector("input");
     let split = () => {
-      input.parentElement.style.setProperty("--split", input.value + "%");
-      input.parentElement.style.setProperty("--at", input.value);
+      frame.style.setProperty("--split", input.value + "%");
+      frame.style.setProperty("--at", input.value);
     };
+    let follow = (event) => {
+      let box = frame.getBoundingClientRect();
+      input.value = Math.min(100, Math.max(0, (event.clientX - box.left) / box.width * 100));
+      split();
+    };
+    frame.addEventListener("pointerdown", (event) => {
+      frame.setPointerCapture(event.pointerId);
+      follow(event);
+    });
+    frame.addEventListener("pointermove", (event) => frame.hasPointerCapture(event.pointerId) && follow(event));
     input.addEventListener("input", split);
     split();
   }
@@ -193,19 +204,19 @@ window.addEventListener("DOMContentLoaded", () => {
 <p>Drag each image: Flex on the left, Cycles on the right. 256 samples per pixel each, no denoiser, the scene files as they are.</p>
 <div class="sliders">
 <figure class="slider">
-<div class="frame"><img class="under" src="img/showcase/render-cycles.webp" srcset="img/showcase/render-cycles-800.webp 800w, img/showcase/render-cycles.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Showcase, Cycles" loading="lazy"/><img class="over" src="img/showcase/render-flex.webp" srcset="img/showcase/render-flex-800.webp 800w, img/showcase/render-flex.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Showcase, Flex" loading="lazy"/><span class="tag left">Flex</span><span class="tag right">Cycles</span><i></i><input type="range" min="0" max="100" value="50" autocomplete="off" aria-label="Showcase: Flex against Cycles"/></div>
+<div class="frame"><img class="under" src="img/showcase/render-cycles.webp" srcset="img/showcase/render-cycles-800.webp 800w, img/showcase/render-cycles.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Showcase, Cycles" loading="lazy"/><img class="over" src="img/showcase/render-flex.webp" srcset="img/showcase/render-flex-800.webp 800w, img/showcase/render-flex.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Showcase, Flex" loading="lazy"/><span class="tag left">Flex</span><span class="tag right">Cycles</span><i></i><input type="range" min="0" max="100" step="any" value="50" autocomplete="off" aria-label="Showcase: Flex against Cycles"/></div>
 <figcaption><b>Showcase</b> Many Cycles node materials in one scene, lit by the sun.</figcaption>
 </figure>
 <figure class="slider">
-<div class="frame"><img class="under" src="img/classroom/render-cycles.webp" srcset="img/classroom/render-cycles-800.webp 800w, img/classroom/render-cycles.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Classroom, Cycles" loading="lazy"/><img class="over" src="img/classroom/render-flex.webp" srcset="img/classroom/render-flex-800.webp 800w, img/classroom/render-flex.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Classroom, Flex" loading="lazy"/><span class="tag left">Flex</span><span class="tag right">Cycles</span><i></i><input type="range" min="0" max="100" value="50" autocomplete="off" aria-label="Classroom: Flex against Cycles"/></div>
+<div class="frame"><img class="under" src="img/classroom/render-cycles.webp" srcset="img/classroom/render-cycles-800.webp 800w, img/classroom/render-cycles.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Classroom, Cycles" loading="lazy"/><img class="over" src="img/classroom/render-flex.webp" srcset="img/classroom/render-flex-800.webp 800w, img/classroom/render-flex.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Classroom, Flex" loading="lazy"/><span class="tag left">Flex</span><span class="tag right">Cycles</span><i></i><input type="range" min="0" max="100" step="any" value="50" autocomplete="off" aria-label="Classroom: Flex against Cycles"/></div>
 <figcaption><b>Classroom</b> A classroom in daylight, lit mostly by light bouncing off its walls. Christophe Seux, CC0.</figcaption>
 </figure>
 <figure class="slider">
-<div class="frame"><img class="under" src="img/cornell/render-cycles.webp" srcset="img/cornell/render-cycles-800.webp 800w, img/cornell/render-cycles.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Cornell box, Cycles" loading="lazy"/><img class="over" src="img/cornell/render-flex.webp" srcset="img/cornell/render-flex-800.webp 800w, img/cornell/render-flex.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Cornell box, Flex" loading="lazy"/><span class="tag left">Flex</span><span class="tag right">Cycles</span><i></i><input type="range" min="0" max="100" value="50" autocomplete="off" aria-label="Cornell box: Flex against Cycles"/></div>
+<div class="frame"><img class="under" src="img/cornell/render-cycles.webp" srcset="img/cornell/render-cycles-800.webp 800w, img/cornell/render-cycles.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Cornell box, Cycles" loading="lazy"/><img class="over" src="img/cornell/render-flex.webp" srcset="img/cornell/render-flex-800.webp 800w, img/cornell/render-flex.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Cornell box, Flex" loading="lazy"/><span class="tag left">Flex</span><span class="tag right">Cycles</span><i></i><input type="range" min="0" max="100" step="any" value="50" autocomplete="off" aria-label="Cornell box: Flex against Cycles"/></div>
 <figcaption><b>Cornell box</b> Colours bleeding from wall to wall. After Cornell University PCG.</figcaption>
 </figure>
 <figure class="slider">
-<div class="frame"><img class="under" src="img/glass/render-cycles.webp" srcset="img/glass/render-cycles-800.webp 800w, img/glass/render-cycles.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Glass, Cycles" loading="lazy"/><img class="over" src="img/glass/render-flex.webp" srcset="img/glass/render-flex-800.webp 800w, img/glass/render-flex.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Glass, Flex" loading="lazy"/><span class="tag left">Flex</span><span class="tag right">Cycles</span><i></i><input type="range" min="0" max="100" value="50" autocomplete="off" aria-label="Glass: Flex against Cycles"/></div>
+<div class="frame"><img class="under" src="img/glass/render-cycles.webp" srcset="img/glass/render-cycles-800.webp 800w, img/glass/render-cycles.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Glass, Cycles" loading="lazy"/><img class="over" src="img/glass/render-flex.webp" srcset="img/glass/render-flex-800.webp 800w, img/glass/render-flex.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Glass, Flex" loading="lazy"/><span class="tag left">Flex</span><span class="tag right">Cycles</span><i></i><input type="range" min="0" max="100" step="any" value="50" autocomplete="off" aria-label="Glass: Flex against Cycles"/></div>
 <figcaption><b>Glass</b> Flex carries the glass&#x27;s colour into its shadow.</figcaption>
 </figure>
 </div>
@@ -215,15 +226,15 @@ window.addEventListener("DOMContentLoaded", () => {
 <p>Where the two engines differ most: sunlight through glass and off rough ground. Drag to compare.</p>
 <div class="sliders three">
 <figure class="slider">
-<div class="frame"><img class="under" src="img/showcase/cutout-1-cycles.webp" alt="Showcase, cutout 1, Cycles" loading="lazy"/><img class="over" src="img/showcase/cutout-1-flex.webp" alt="Showcase, cutout 1, Flex" loading="lazy"/><span class="tag left">Flex</span><span class="tag right">Cycles</span><i></i><input type="range" min="0" max="100" value="50" autocomplete="off" aria-label="Showcase, cutout 1: Flex against Cycles"/></div>
+<div class="frame"><img class="under" src="img/showcase/cutout-1-cycles.webp" alt="Showcase, cutout 1, Cycles" loading="lazy"/><img class="over" src="img/showcase/cutout-1-flex.webp" alt="Showcase, cutout 1, Flex" loading="lazy"/><span class="tag left">Flex</span><span class="tag right">Cycles</span><i></i><input type="range" min="0" max="100" step="any" value="50" autocomplete="off" aria-label="Showcase, cutout 1: Flex against Cycles"/></div>
 <figcaption><b>1</b> Sun reflection on the ground</figcaption>
 </figure>
 <figure class="slider">
-<div class="frame"><img class="under" src="img/showcase/cutout-2-cycles.webp" alt="Showcase, cutout 2, Cycles" loading="lazy"/><img class="over" src="img/showcase/cutout-2-flex.webp" alt="Showcase, cutout 2, Flex" loading="lazy"/><span class="tag left">Flex</span><span class="tag right">Cycles</span><i></i><input type="range" min="0" max="100" value="50" autocomplete="off" aria-label="Showcase, cutout 2: Flex against Cycles"/></div>
+<div class="frame"><img class="under" src="img/showcase/cutout-2-cycles.webp" alt="Showcase, cutout 2, Cycles" loading="lazy"/><img class="over" src="img/showcase/cutout-2-flex.webp" alt="Showcase, cutout 2, Flex" loading="lazy"/><span class="tag left">Flex</span><span class="tag right">Cycles</span><i></i><input type="range" min="0" max="100" step="any" value="50" autocomplete="off" aria-label="Showcase, cutout 2: Flex against Cycles"/></div>
 <figcaption><b>2</b> Sun highlights on the glass pane</figcaption>
 </figure>
 <figure class="slider">
-<div class="frame"><img class="under" src="img/showcase/cutout-3-cycles.webp" alt="Showcase, cutout 3, Cycles" loading="lazy"/><img class="over" src="img/showcase/cutout-3-flex.webp" alt="Showcase, cutout 3, Flex" loading="lazy"/><span class="tag left">Flex</span><span class="tag right">Cycles</span><i></i><input type="range" min="0" max="100" value="50" autocomplete="off" aria-label="Showcase, cutout 3: Flex against Cycles"/></div>
+<div class="frame"><img class="under" src="img/showcase/cutout-3-cycles.webp" alt="Showcase, cutout 3, Cycles" loading="lazy"/><img class="over" src="img/showcase/cutout-3-flex.webp" alt="Showcase, cutout 3, Flex" loading="lazy"/><span class="tag left">Flex</span><span class="tag right">Cycles</span><i></i><input type="range" min="0" max="100" step="any" value="50" autocomplete="off" aria-label="Showcase, cutout 3: Flex against Cycles"/></div>
 <figcaption><b>3</b> Sun highlight in the monkey</figcaption>
 </figure>
 </div>

@@ -211,7 +211,7 @@ window.addEventListener("DOMContentLoaded", () => {
 </section>
 <section id="samples" class="band">
 <h2>Flex against Cycles</h2>
-<p>Drag each image: Flex on the left, Cycles on the right. 256 samples per pixel each, the scene files as they are, no denoiser unless a scene says so.</p>
+<p>Drag each image: Flex on the left, Cycles on the right. 256 samples per pixel each, Flex v0.4.725; the scene files as they are and no denoiser, unless a scene says otherwise.</p>
 <div class="sliders">
 <figure class="slider">
 <div class="frame"><img class="under" src="img/showcase/render-cycles.webp" srcset="img/showcase/render-cycles-800.webp 800w, img/showcase/render-cycles.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Showcase, Cycles" loading="lazy"/><img class="over" src="img/showcase/render-flex.webp" srcset="img/showcase/render-flex-800.webp 800w, img/showcase/render-flex.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Showcase, Flex" loading="lazy"/><span class="tag left">Flex</span><span class="tag right">Cycles</span><i></i><input type="range" min="0" max="100" step="any" value="50" autocomplete="off" aria-label="Showcase: Flex against Cycles"/></div>
@@ -227,7 +227,7 @@ window.addEventListener("DOMContentLoaded", () => {
 </figure>
 <figure class="slider">
 <div class="frame"><img class="under" src="img/glass/render-cycles.webp" srcset="img/glass/render-cycles-800.webp 800w, img/glass/render-cycles.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Glass, Cycles" loading="lazy"/><img class="over" src="img/glass/render-flex.webp" srcset="img/glass/render-flex-800.webp 800w, img/glass/render-flex.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Glass, Flex" loading="lazy"/><span class="tag left">Flex</span><span class="tag right">Cycles</span><i></i><input type="range" min="0" max="100" step="any" value="50" autocomplete="off" aria-label="Glass: Flex against Cycles"/></div>
-<figcaption><b>Glass</b> Flex carries the glass&#x27;s colour into its shadow. OptiX denoiser on in both.</figcaption>
+<figcaption><b>Glass</b> Flex carries the glass&#x27;s colour into its shadow. OptiX denoiser on in both. Flex&#x27;s bounces set to Cycles&#x27; 12.</figcaption>
 </figure>
 </div>
 </section>
@@ -254,13 +254,14 @@ window.addEventListener("DOMContentLoaded", () => {
 <p>Flex v0.4.725 with ReSTIR off against Cycles, both on the same GPU, measured together in the same run.</p>
 <div class="card">
 <table>
-<caption>Per sample: what one more sample costs once the engine runs, from how render time grows with the sample count: four renders from 64 to 256 samples for Flex, two sample counts for Cycles. On Cornell box Flex goes on refining the image it has, so there it is the time between its samples. First render: seconds for 256 samples in a freshly started Blender. Lower is faster. Cycles without adaptive sampling. Classroom: the file gives Cycles 8 bounces, 2 of them diffuse, and clamps its light; Flex renders 16 bounces unclamped. Glass: the file turns on Cycles&#x27; Shadow Caustics for its lamp, for which Flex has no control, and gives Flex 8 bounces against Cycles&#x27; 12, so the two do not do the same work.</caption>
+<caption>Per sample: what one more sample costs once the engine runs, from how render time grows with the sample count: four renders from 64 to 256 samples for Flex, two sample counts for Cycles. On Cornell box and Glass Flex goes on refining the image it has, so there it is the time between its samples. First render: seconds for 256 samples in a freshly started Blender, on Glass with the OptiX denoiser on in both. Lower is faster. Cycles without adaptive sampling.<br/>Classroom: the file gives Cycles 8 bounces, 2 of them diffuse, and clamps its light; Flex renders 16 bounces unclamped.<br/>Glass: Flex&#x27;s bounces are set to Cycles&#x27; 12 here (the file gives Flex 8). The file turns on Cycles&#x27; Shadow Caustics for its lamp, for which Flex has no control; the second row has them off in Cycles.</caption>
 <thead><tr><th>Scene</th><th>Flex<br/>per sample</th><th>Cycles<br/>per sample</th><th>Flex<br/>first render</th><th>Cycles<br/>first render</th></tr></thead>
 <tbody>
 <tr><th scope="row">Showcase</th><td data-label="Flex, per sample">29.8 ms</td><td data-label="Cycles, per sample">37.5 ms</td><td data-label="Flex, first render">10.9 s</td><td data-label="Cycles, first render">10.5 s</td></tr>
 <tr><th scope="row">Classroom</th><td data-label="Flex, per sample">49.4 ms</td><td data-label="Cycles, per sample">29.0 ms</td><td data-label="Flex, first render">23.7 s</td><td data-label="Cycles, first render">8.8 s</td></tr>
 <tr><th scope="row">Cornell box</th><td data-label="Flex, per sample">7.3 ms</td><td data-label="Cycles, per sample">13.8 ms</td><td data-label="Flex, first render">3.2 s</td><td data-label="Cycles, first render">4.1 s</td></tr>
-<tr><th scope="row">Glass</th><td colspan="4">not compared</td></tr>
+<tr><th scope="row">Glass</th><td data-label="Flex, per sample">13.8 ms</td><td data-label="Cycles, per sample">412.0 ms</td><td data-label="Flex, first render">4.9 s</td><td data-label="Cycles, first render">109.4 s</td></tr>
+<tr><th scope="row">Glass, Shadow Caustics off in Cycles</th><td data-label="Flex, per sample">13.8 ms</td><td data-label="Cycles, per sample">24.7 ms</td><td>–</td><td>–</td></tr>
 </tbody>
 </table>
 </div>

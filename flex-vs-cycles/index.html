@@ -254,13 +254,13 @@ window.addEventListener("DOMContentLoaded", () => {
 <p>Flex v0.4.725 with ReSTIR off against Cycles, both on the same GPU, measured together in the same run.</p>
 <div class="card">
 <table>
-<caption>Per sample: what one more sample costs once the engine runs, from how render time grows with the sample count: four renders from 64 to 256 samples for Flex, two sample counts for Cycles. On Cornell box and Glass Flex goes on refining the image it has, so there it is the time between its samples. First render: seconds for 256 samples in a freshly started Blender. Lower is faster. Cycles without adaptive sampling. Glass: the file turns on Cycles&#x27; Shadow Caustics for its lamp, which takes most of Cycles&#x27; time per sample here; Flex does not use that setting.</caption>
+<caption>Per sample: what one more sample costs once the engine runs, from how render time grows with the sample count: four renders from 64 to 256 samples for Flex, two sample counts for Cycles. On Cornell box Flex goes on refining the image it has, so there it is the time between its samples. First render: seconds for 256 samples in a freshly started Blender. Lower is faster. Cycles without adaptive sampling. Classroom: the file gives Cycles 8 bounces, 2 of them diffuse, and clamps its light; Flex renders 16 bounces unclamped. Glass: the file turns on Cycles&#x27; Shadow Caustics for its lamp, for which Flex has no control, and gives Flex 8 bounces against Cycles&#x27; 12, so the two do not do the same work.</caption>
 <thead><tr><th>Scene</th><th>Flex<br/>per sample</th><th>Cycles<br/>per sample</th><th>Flex<br/>first render</th><th>Cycles<br/>first render</th></tr></thead>
 <tbody>
 <tr><th scope="row">Showcase</th><td data-label="Flex, per sample">29.8 ms</td><td data-label="Cycles, per sample">37.5 ms</td><td data-label="Flex, first render">10.9 s</td><td data-label="Cycles, first render">10.5 s</td></tr>
 <tr><th scope="row">Classroom</th><td data-label="Flex, per sample">49.4 ms</td><td data-label="Cycles, per sample">29.0 ms</td><td data-label="Flex, first render">23.7 s</td><td data-label="Cycles, first render">8.8 s</td></tr>
 <tr><th scope="row">Cornell box</th><td data-label="Flex, per sample">7.3 ms</td><td data-label="Cycles, per sample">13.8 ms</td><td data-label="Flex, first render">3.2 s</td><td data-label="Cycles, first render">4.1 s</td></tr>
-<tr><th scope="row">Glass</th><td data-label="Flex, per sample">12.1 ms</td><td data-label="Cycles, per sample">410.1 ms</td><td>–</td><td>–</td></tr>
+<tr><th scope="row">Glass</th><td colspan="4">not compared</td></tr>
 </tbody>
 </table>
 </div>

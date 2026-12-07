@@ -260,14 +260,14 @@ window.addEventListener("DOMContentLoaded", () => {
 <p>Flex v0.4.725, ReSTIR off, against Cycles on the same GPU in one run.</p>
 <div class="card">
 <table>
-<caption>Lower is faster. Time per sample: what each further sample adds, from renders at several sample counts (Flex four, 64 to 256; Cycles two), so start-up is left out; on Cornell box and Glass, where Flex keeps refining one image, the time between its samples. First render: 256 samples in a freshly started Blender. Cycles without adaptive sampling; a file's clamps apply to Cycles only. One run each.</caption>
-<thead><tr><th>Scene</th><th>Flex<br/>per sample</th><th>Cycles<br/>per sample</th><th>Flex<br/>first render</th><th>Cycles<br/>first render</th></tr></thead>
+<caption>Lower is faster. Time per sample: what each further sample adds, from renders at several sample counts (Flex four, 64 to 256; Cycles two), so start-up is left out; on Cornell box and Glass, where Flex keeps refining one image, the time between its samples. Cycles without adaptive sampling; a file's clamps apply to Cycles only. One run each.</caption>
+<thead><tr><th>Scene</th><th>Flex<br/>per sample</th><th>Cycles<br/>per sample</th></tr></thead>
 <tbody>
-<tr><th scope="row">Showcase</th><td data-label="Flex, per sample">29.8 ms</td><td data-label="Cycles, per sample">37.5 ms</td><td data-label="Flex, first render">10.9 s</td><td data-label="Cycles, first render">10.5 s</td></tr>
-<tr><th scope="row">Classroom<small>Cycles: the file&#x27;s 8 bounces (2 diffuse), clamped. Flex: 16 bounces, unclamped.</small></th><td data-label="Flex, per sample">49.4 ms</td><td data-label="Cycles, per sample">29.0 ms</td><td data-label="Flex, first render">23.7 s</td><td data-label="Cycles, first render">8.8 s</td></tr>
-<tr><th scope="row">Cornell box</th><td data-label="Flex, per sample">7.3 ms</td><td data-label="Cycles, per sample">13.8 ms</td><td data-label="Flex, first render">3.2 s</td><td data-label="Cycles, first render">4.1 s</td></tr>
-<tr><th scope="row">Glass<small>Both at 12 bounces (the file gives Flex 8); Cycles also caps diffuse and glossy at 4 each. Cycles with the file&#x27;s Shadow Caustics, a setting Flex does not have. OptiX denoiser on in both.</small></th><td data-label="Flex, per sample">13.8 ms</td><td data-label="Cycles, per sample">412.0 ms</td><td data-label="Flex, first render">4.9 s</td><td data-label="Cycles, first render">109.4 s</td></tr>
-<tr class="sub"><th scope="row">Glass, Shadow Caustics off in Cycles</th><td data-label="Flex, per sample">13.8 ms</td><td data-label="Cycles, per sample">24.7 ms</td><td class="na" aria-label="not measured">–</td><td class="na" aria-label="not measured">–</td></tr>
+<tr><th scope="row">Showcase</th><td data-label="Flex, per sample">29.8 ms</td><td data-label="Cycles, per sample">37.5 ms</td></tr>
+<tr><th scope="row">Classroom<small>Cycles: the file&#x27;s 8 bounces (2 diffuse), clamped. Flex: 16 bounces, unclamped.</small></th><td data-label="Flex, per sample">49.4 ms</td><td data-label="Cycles, per sample">29.0 ms</td></tr>
+<tr><th scope="row">Cornell box</th><td data-label="Flex, per sample">7.3 ms</td><td data-label="Cycles, per sample">13.8 ms</td></tr>
+<tr><th scope="row">Glass<small>Both at 12 bounces (the file gives Flex 8); Cycles also caps diffuse and glossy at 4 each. Cycles with the file&#x27;s Shadow Caustics, a setting Flex does not have. OptiX denoiser on in both.</small></th><td data-label="Flex, per sample">13.8 ms</td><td data-label="Cycles, per sample">412.0 ms</td></tr>
+<tr class="sub"><th scope="row">Glass, Shadow Caustics off in Cycles</th><td data-label="Flex, per sample">13.8 ms</td><td data-label="Cycles, per sample">24.7 ms</td></tr>
 </tbody>
 </table>
 </div>

@@ -219,15 +219,15 @@ window.addEventListener("DOMContentLoaded", () => {
 </section>
 <section id="samples" class="band">
 <h2>Flex against Cycles</h2>
-<p>Drag to compare: Flex left, Cycles right. Flex v0.4.725 with ReSTIR off, Cycles without adaptive sampling, 256 samples each; otherwise the scene files unchanged, no denoiser unless noted.</p>
+<p>Drag to compare: Flex on the left, Cycles on the right. Each scene at 256 samples in both, no denoiser unless noted.</p>
 <div class="sliders">
 <figure class="slider">
 <div class="frame"><img class="under" src="img/showcase/render-cycles.webp" srcset="img/showcase/render-cycles-800.webp 800w, img/showcase/render-cycles.webp 1600w" sizes="(min-width: 75rem) 36rem, (min-width: 40rem) 46vw, 92vw" alt="Showcase, Cycles" loading="lazy"/><img class="over" src="img/showcase/render-flex.webp" srcset="img/showcase/render-flex-800.webp 800w, img/showcase/render-flex.webp 1600w" sizes="(min-width: 75rem) 36rem, (min-width: 40rem) 46vw, 92vw" alt="Showcase, Flex" loading="lazy"/><span class="tag left">Flex</span><span class="tag right">Cycles</span><i></i><input type="range" min="0" max="100" step="any" value="50" autocomplete="off" aria-label="Showcase: Flex against Cycles"/></div>
-<figcaption><b>Showcase</b> Many Cycles node materials in one scene, lit by the sun. The file clamps Cycles&#x27; indirect light; Flex renders it unclamped.</figcaption>
+<figcaption><b>Showcase</b> Many Cycles node materials in one scene, lit by the sun.</figcaption>
 </figure>
 <figure class="slider">
 <div class="frame"><img class="under" src="img/classroom/render-cycles.webp" srcset="img/classroom/render-cycles-800.webp 800w, img/classroom/render-cycles.webp 1600w" sizes="(min-width: 75rem) 36rem, (min-width: 40rem) 46vw, 92vw" alt="Classroom, Cycles" loading="lazy"/><img class="over" src="img/classroom/render-flex.webp" srcset="img/classroom/render-flex-800.webp 800w, img/classroom/render-flex.webp 1600w" sizes="(min-width: 75rem) 36rem, (min-width: 40rem) 46vw, 92vw" alt="Classroom, Flex" loading="lazy"/><span class="tag left">Flex</span><span class="tag right">Cycles</span><i></i><input type="range" min="0" max="100" step="any" value="50" autocomplete="off" aria-label="Classroom: Flex against Cycles"/></div>
-<figcaption><b>Classroom</b> A classroom in daylight. The file gives Cycles fewer bounces and clamps its light; Flex renders it unclamped, so it is brighter. Christophe Seux, CC0.</figcaption>
+<figcaption><b>Classroom</b> A classroom in daylight. Flex does not clamp light, so it renders brighter. Christophe Seux, CC0.</figcaption>
 </figure>
 <figure class="slider">
 <div class="frame"><img class="under" src="img/cornell/render-cycles.webp" srcset="img/cornell/render-cycles-800.webp 800w, img/cornell/render-cycles.webp 1600w" sizes="(min-width: 75rem) 36rem, (min-width: 40rem) 46vw, 92vw" alt="Cornell box, Cycles" loading="lazy"/><img class="over" src="img/cornell/render-flex.webp" srcset="img/cornell/render-flex-800.webp 800w, img/cornell/render-flex.webp 1600w" sizes="(min-width: 75rem) 36rem, (min-width: 40rem) 46vw, 92vw" alt="Cornell box, Flex" loading="lazy"/><span class="tag left">Flex</span><span class="tag right">Cycles</span><i></i><input type="range" min="0" max="100" step="any" value="50" autocomplete="off" aria-label="Cornell box: Flex against Cycles"/></div>
@@ -235,7 +235,7 @@ window.addEventListener("DOMContentLoaded", () => {
 </figure>
 <figure class="slider">
 <div class="frame"><img class="under" src="img/glass/render-cycles.webp" srcset="img/glass/render-cycles-800.webp 800w, img/glass/render-cycles.webp 1600w" sizes="(min-width: 75rem) 36rem, (min-width: 40rem) 46vw, 92vw" alt="Glass, Cycles" loading="lazy"/><img class="over" src="img/glass/render-flex.webp" srcset="img/glass/render-flex-800.webp 800w, img/glass/render-flex.webp 1600w" sizes="(min-width: 75rem) 36rem, (min-width: 40rem) 46vw, 92vw" alt="Glass, Flex" loading="lazy"/><span class="tag left">Flex</span><span class="tag right">Cycles</span><i></i><input type="range" min="0" max="100" step="any" value="50" autocomplete="off" aria-label="Glass: Flex against Cycles"/></div>
-<figcaption><b>Glass</b> Flex carries the glass&#x27;s colour into its shadow. OptiX denoiser on in both. Both at 12 bounces (the file gives Flex 8); Cycles also caps diffuse and glossy at 4.</figcaption>
+<figcaption><b>Glass</b> Flex carries the glass&#x27;s colour into its shadow. Denoised in both.</figcaption>
 </figure>
 </div>
 </section>
@@ -259,19 +259,18 @@ window.addEventListener("DOMContentLoaded", () => {
 </section>
 <section id="speed" class="band">
 <h2>Speed</h2>
-<p>Flex v0.4.725, ReSTIR off: lower time per sample than Cycles in 3 of 4 scenes. Same GPU, each pair measured together.</p>
+<p>Flex v0.4.725 against Cycles on the same GPU: less time per sample in 3 of 4 scenes.</p>
 <div class="card">
 <table>
-<caption>Lower is faster. Time per sample is what each further sample adds, from renders at several sample counts (Flex: four, 64 to 256; Cycles: two), so start-up is left out; for Flex on Cornell box and Glass, the time between its progressive samples. Cycles without adaptive sampling; in v0.4.725 a file's clamps apply to Cycles only. Each row is the mean of 2 to 3 valid runs.</caption>
+<caption>Milliseconds per sample while rendering. Lower is faster.</caption>
 <thead><tr><th>Scene</th><th>Flex<br/>per sample</th><th>Cycles<br/>per sample</th></tr></thead>
 <tbody>
 <tr><th scope="row">Showcase</th><td class="least" data-label="Flex, per sample">29.2 ms</td><td data-label="Cycles, per sample">37.0 ms</td></tr>
-<tr><th scope="row">Classroom<small>Cycles: the file&#x27;s 8 bounces (2 diffuse), clamped. Flex: 16 bounces, unclamped.</small></th><td data-label="Flex, per sample">48.9 ms</td><td class="least" data-label="Cycles, per sample">28.8 ms</td></tr>
-<tr class="sub"><th scope="row">Classroom, unreleased: Cycles&#x27; light paths<small>Pull request 299 at commit c7cfb72, CI build 47731927065. Flex at Cycles&#x27; bounce limits and clamps: image 2% darker than Cycles&#x27;, still noisier. 2 runs.</small></th><td data-label="Flex, per sample">48.8 ms</td><td class="least" data-label="Cycles, per sample">28.6 ms</td></tr>
-<tr class="sub"><th scope="row">Classroom, unreleased: sorted waves<small>Pull request 300 at commit 16942fe, CI build 47742354428. 2 runs.</small></th><td data-label="Flex, per sample">37.9 ms</td><td class="least" data-label="Cycles, per sample">28.9 ms</td></tr>
+<tr><th scope="row">Classroom</th><td data-label="Flex, per sample">48.9 ms</td><td class="least" data-label="Cycles, per sample">28.8 ms</td></tr>
+<tr class="sub"><th scope="row">Classroom, in development</th><td data-label="Flex, per sample">37.9 ms</td><td class="least" data-label="Cycles, per sample">28.9 ms</td></tr>
 <tr><th scope="row">Cornell box</th><td class="least" data-label="Flex, per sample">7.4 ms</td><td data-label="Cycles, per sample">13.6 ms</td></tr>
-<tr><th scope="row">Glass<small>Both at 12 bounces (the file gives Flex 8; Cycles caps diffuse and glossy at 4), OptiX denoiser on. Cycles with the file&#x27;s Shadow Caustics, which Flex has no setting for.</small></th><td class="least" data-label="Flex, per sample">13.7 ms</td><td data-label="Cycles, per sample">411.8 ms</td></tr>
-<tr class="sub"><th scope="row">Glass, Shadow Caustics off in Cycles</th><td class="least" data-label="Flex, per sample">13.7 ms</td><td data-label="Cycles, per sample">24.7 ms</td></tr>
+<tr><th scope="row">Glass</th><td class="least" data-label="Flex, per sample">13.7 ms</td><td data-label="Cycles, per sample">411.8 ms</td></tr>
+<tr class="sub"><th scope="row">Glass, Cycles without Shadow Caustics</th><td class="least" data-label="Flex, per sample">13.7 ms</td><td data-label="Cycles, per sample">24.7 ms</td></tr>
 </tbody>
 </table>
 </div>

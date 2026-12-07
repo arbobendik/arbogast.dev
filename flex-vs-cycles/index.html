@@ -211,7 +211,7 @@ window.addEventListener("DOMContentLoaded", () => {
 </section>
 <section id="samples" class="band">
 <h2>Flex against Cycles</h2>
-<p>Drag each image: Flex on the left, Cycles on the right. 256 samples per pixel each, no denoiser, the scene files as they are.</p>
+<p>Drag each image: Flex on the left, Cycles on the right. 256 samples per pixel each, the scene files as they are, no denoiser unless a scene says so.</p>
 <div class="sliders">
 <figure class="slider">
 <div class="frame"><img class="under" src="img/showcase/render-cycles.webp" srcset="img/showcase/render-cycles-800.webp 800w, img/showcase/render-cycles.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Showcase, Cycles" loading="lazy"/><img class="over" src="img/showcase/render-flex.webp" srcset="img/showcase/render-flex-800.webp 800w, img/showcase/render-flex.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Showcase, Flex" loading="lazy"/><span class="tag left">Flex</span><span class="tag right">Cycles</span><i></i><input type="range" min="0" max="100" step="any" value="50" autocomplete="off" aria-label="Showcase: Flex against Cycles"/></div>
@@ -219,7 +219,7 @@ window.addEventListener("DOMContentLoaded", () => {
 </figure>
 <figure class="slider">
 <div class="frame"><img class="under" src="img/classroom/render-cycles.webp" srcset="img/classroom/render-cycles-800.webp 800w, img/classroom/render-cycles.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Classroom, Cycles" loading="lazy"/><img class="over" src="img/classroom/render-flex.webp" srcset="img/classroom/render-flex-800.webp 800w, img/classroom/render-flex.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Classroom, Flex" loading="lazy"/><span class="tag left">Flex</span><span class="tag right">Cycles</span><i></i><input type="range" min="0" max="100" step="any" value="50" autocomplete="off" aria-label="Classroom: Flex against Cycles"/></div>
-<figcaption><b>Classroom</b> A classroom in daylight, lit mostly by light bouncing off its walls. Christophe Seux, CC0.</figcaption>
+<figcaption><b>Classroom</b> A classroom in daylight. The file clamps Cycles&#x27; light; Flex renders it unclamped, so it is brighter. Christophe Seux, CC0.</figcaption>
 </figure>
 <figure class="slider">
 <div class="frame"><img class="under" src="img/cornell/render-cycles.webp" srcset="img/cornell/render-cycles-800.webp 800w, img/cornell/render-cycles.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Cornell box, Cycles" loading="lazy"/><img class="over" src="img/cornell/render-flex.webp" srcset="img/cornell/render-flex-800.webp 800w, img/cornell/render-flex.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Cornell box, Flex" loading="lazy"/><span class="tag left">Flex</span><span class="tag right">Cycles</span><i></i><input type="range" min="0" max="100" step="any" value="50" autocomplete="off" aria-label="Cornell box: Flex against Cycles"/></div>
@@ -227,7 +227,7 @@ window.addEventListener("DOMContentLoaded", () => {
 </figure>
 <figure class="slider">
 <div class="frame"><img class="under" src="img/glass/render-cycles.webp" srcset="img/glass/render-cycles-800.webp 800w, img/glass/render-cycles.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Glass, Cycles" loading="lazy"/><img class="over" src="img/glass/render-flex.webp" srcset="img/glass/render-flex-800.webp 800w, img/glass/render-flex.webp 1600w" sizes="(min-width: 75rem) 48rem, 92vw" alt="Glass, Flex" loading="lazy"/><span class="tag left">Flex</span><span class="tag right">Cycles</span><i></i><input type="range" min="0" max="100" step="any" value="50" autocomplete="off" aria-label="Glass: Flex against Cycles"/></div>
-<figcaption><b>Glass</b> Flex carries the glass&#x27;s colour into its shadow.</figcaption>
+<figcaption><b>Glass</b> Flex carries the glass&#x27;s colour into its shadow. OptiX denoiser on in both.</figcaption>
 </figure>
 </div>
 </section>
@@ -251,16 +251,16 @@ window.addEventListener("DOMContentLoaded", () => {
 </section>
 <section id="speed" class="band">
 <h2>Speed</h2>
-<p>How long one sample per pixel takes in each engine, in a render started fresh.</p>
+<p>Flex v0.4.725 with ReSTIR off against Cycles, both on the same GPU, measured together in the same run.</p>
 <div class="card">
 <table>
-<caption>Milliseconds per sample, sampling time only; lower is faster.</caption>
-<thead><tr><th>Scene</th><th>Flex</th><th>Cycles</th></tr></thead>
+<caption>Per sample: what one more sample costs once the engine runs, from how render time grows with the sample count: four renders from 64 to 256 samples for Flex, two sample counts for Cycles. On Cornell box and Glass Flex goes on refining the image it has, so there it is the time between its samples. First render: seconds for 256 samples in a freshly started Blender. Lower is faster. Cycles without adaptive sampling. Glass: the file turns on Cycles&#x27; Shadow Caustics for its lamp, which takes most of Cycles&#x27; time per sample here; Flex does not use that setting.</caption>
+<thead><tr><th>Scene</th><th>Flex<br/>per sample</th><th>Cycles<br/>per sample</th><th>Flex<br/>first render</th><th>Cycles<br/>first render</th></tr></thead>
 <tbody>
-<tr><th scope="row">Showcase</th><td data-label="Flex">40.6 ms</td><td data-label="Cycles">41.5 ms</td></tr>
-<tr><th scope="row">Classroom</th><td data-label="Flex">85.4 ms</td><td data-label="Cycles">33.3 ms</td></tr>
-<tr><th scope="row">Cornell box</th><td data-label="Flex">10.0 ms</td><td data-label="Cycles">7.0 ms</td></tr>
-<tr><th scope="row">Glass</th><td data-label="Flex">14.8 ms</td><td data-label="Cycles">438.7 ms</td></tr>
+<tr><th scope="row">Showcase</th><td data-label="Flex, per sample">29.8 ms</td><td data-label="Cycles, per sample">37.5 ms</td><td data-label="Flex, first render">10.9 s</td><td data-label="Cycles, first render">10.5 s</td></tr>
+<tr><th scope="row">Classroom</th><td data-label="Flex, per sample">49.4 ms</td><td data-label="Cycles, per sample">29.0 ms</td><td data-label="Flex, first render">23.7 s</td><td data-label="Cycles, first render">8.8 s</td></tr>
+<tr><th scope="row">Cornell box</th><td data-label="Flex, per sample">7.3 ms</td><td data-label="Cycles, per sample">13.8 ms</td><td data-label="Flex, first render">3.2 s</td><td data-label="Cycles, first render">4.1 s</td></tr>
+<tr><th scope="row">Glass</th><td data-label="Flex, per sample">12.1 ms</td><td data-label="Cycles, per sample">410.1 ms</td><td>–</td><td>–</td></tr>
 </tbody>
 </table>
 </div>
@@ -281,7 +281,7 @@ window.addEventListener("DOMContentLoaded", () => {
 <div class="actions"><a class="cta" href="https://github.com/arbobendik/FlexCudaPT/releases/latest">Download the latest release</a><a class="more" href="https://github.com/arbobendik/FlexCudaPT">FlexCudaPT on GitHub</a></div>
 </section>
 <footer id="closing" class="band fine">
-<p id="license">Flex is licensed under the GNU General Public License v3.0. <a href="https://github.com/arbobendik/FlexCudaPT/blob/e43ab72cdd3475d9fb9028c6de036c3fd4d60fa3/LICENSE.txt">LICENSE.txt</a></p>
+<p id="license">Flex is licensed under the GNU General Public License v3.0. <a href="https://github.com/arbobendik/FlexCudaPT/blob/751101ace50a1c4d1fc017ef187051901451d3e4/LICENSE.txt">LICENSE.txt</a></p>
 <p><a href="https://github.com/arbobendik/FlexCudaPT">FlexCudaPT</a>: The Blender add-on and renderer: scene and material export, OptiX and Vulkan, and the ReSTIR integration.</p>
 <p><a href="https://github.com/arbobendik/FlexKernels">FlexKernels</a>: The path-tracing kernels shared by FlexCudaPT and FlexLight, generated with Slang for CUDA, Vulkan and WGSL.</p>
 </footer>

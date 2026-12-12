@@ -8,7 +8,10 @@ html {
   /* the sea spans it, down through the margin the last section leaves below the body */
   position: relative;
   --base: #bdd6dd;
-  --tone: #e2f8ff;
+  /* the water by day and by night, the theme button showing the other theme's */
+  --water-day: #e2f8ff;
+  --water-night: #070111;
+  --tone: var(--water-day);
   --menu: #bdd6dd80;
   --text: #333;
   --name: #282828;
@@ -30,7 +33,7 @@ html {
 
 html[data-theme="dark"] {
   --base: #111;
-  --tone: #070111;
+  --tone: var(--water-night);
   --menu: #1114;
   --text: #aaa;
   --name: #ccc;
@@ -682,8 +685,15 @@ html[data-theme="dark"] .webIcon::before {
   transform: scale(1.06);
 }
 
+/* in the color of the water of the theme it switches to, a little closer to the middle, as the water itself would be too dark or
+   bright next to the page, its icon in the current theme's */
 #darkMode {
+  --glow: oklch(from var(--water-night) calc(l + .175) c h);
   left: 1rem;
+}
+
+html[data-theme="dark"] #darkMode {
+  --glow: oklch(from var(--water-day) calc(l - .125) c h);
 }
 
 #iconContainer {
@@ -692,6 +702,11 @@ html[data-theme="dark"] .webIcon::before {
 
 #darkModeIcon {
   width: 2rem;
+  filter: invert(1);
+}
+
+html[data-theme="dark"] #darkModeIcon {
+  filter: none;
 }
 
 .gitHubIcon {

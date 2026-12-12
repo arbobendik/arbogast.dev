@@ -18,6 +18,12 @@ const OCEAN_LINE_SPACING = 1;
 // How strongly the lines show, faint enough to stay behind the text, and how far the light reaches, per shorter side.
 const OCEAN_INK = .13;
 const OCEAN_GLOW = .6;
+// The sun, or the moon on the dark theme, glints on the water's lines in a band below it this wide per shorter side, as it
+// stands over the middle of the window, the most on the waves' slopes facing it, flickering this many times a second. How strong
+// the glints are and how much they bloom, over this many CSS pixels to either side of the lines, comes from the theme.
+const GLINT_SPREAD = .25;
+const GLINT_TWINKLE = 1.5;
+const GLINT_BLOOM_WIDTH = 8;
 // How far the ocean reaches above and below the window, as a fraction of its height, so scrolling ahead of it never shows its end.
 const OCEAN_OVERSCAN = .25;
 // Seconds the page has to rest after scrolling before the water under the sheets is read back again, and between two readings,
@@ -195,7 +201,12 @@ uniform vec2 view;
 uniform vec3 color;
 uniform vec3 tone;
 uniform vec3 glow;
+uniform vec3 glint;
+uniform vec3 aura;
+uniform float strength;
+uniform float bloom;
 uniform vec2 lamp;
+uniform float sun;
 uniform float scroll;
 uniform float behind;
 uniform bool seat;
@@ -232,16 +243,39 @@ void main() {
     ice = min(ice, edge(lifted, i));
     slab = min(slab, edge(lifted + vec2(0, .01), i));
   }
-  float y = (p.y - scroll) * lines + height(p);
-  float water = line(y, abs(fract(y - .5) - .5)) * step(.35, noise(vec2((p.x - time * float(${OCEAN_CURRENT[0]})) * 8., floor(y + .5))));
+  float h = height(p);
+  float y = (p.y - scroll) * lines + h;
+  float across = abs(fract(y - .5) - .5);
+  float dashes = noise(vec2((p.x - time * float(${OCEAN_CURRENT[0]})) * 8., floor(y + .5)));
+  float water = line(y, across) * step(.35, dashes);
   float hidden = min(ice, slab);
   float open = smoothstep(0., fwidth(hidden), hidden);
   float ink = float(${OCEAN_INK}) * max(seat ? 0. : water * open, max(line(ice, abs(ice)), line(slab, abs(slab)) * step(0., ice)));
   // Fading out away from the lamp, shaken by up to a step of the 8 bits it ends up in, so it fades without bands.
   float lit = max(0., 1. - length(p - lamp) / float(${OCEAN_GLOW}));
   vec3 lighting = mix(tone, glow, lit) + (hash(gl_FragCoord.xy) - hash(gl_FragCoord.yx)) / 255.;
-  // The spheal's sheet on its own, covering the water where it lies, or the water with all other sheets.
-  fragColor = seat ? vec4(color, 1) * ink + vec4(lighting, 1) * (1. - open) * (1. - ink) : vec4(mix(lighting, color, ink), 1);
+  // Glints on the lines below the sun, flickering, most where the waves slope towards it, so they come and go with the swell,
+  // blooming into a soft halo around them that fades in and out with them, only worked out where they show, at least a hundredth.
+  float off = (p.x - sun) / float(${GLINT_SPREAD});
+  float band = exp(-off * off);
+  float halo = 1. - smoothstep(0., fwidth(y) * density * float(${GLINT_BLOOM_WIDTH}), across);
+  float blooming = 0.;
+  float glinting = 0.;
+  if (!seat && band > .01) {
+    float slope = height(p + vec2(0, .01)) - height(p - vec2(0, .01));
+    float flicker = noise(vec2(p.x * 40., floor(y + .5) * 7. + time * float(${GLINT_TWINKLE})));
+    float facing = band * open * mix(.35, 1., smoothstep(0., .15, slope));
+    blooming = min(1., halo * halo * smoothstep(.25, .45, dashes) * smoothstep(.45, .8, flicker) * facing * bloom);
+    glinting = min(1., water * smoothstep(.6, .8, flicker) * facing * strength);
+  }
+  // The spheal's sheet on its own, covering the water where it lies, or the water with all other sheets, the glints over their
+  // bloom.
+  if (seat) {
+    fragColor = vec4(color, 1) * ink + vec4(lighting, 1) * (1. - open) * (1. - ink);
+    return;
+  }
+  vec3 sea = mix(mix(mix(lighting, color, ink), aura, blooming), glint, glinting);
+  fragColor = vec4(sea, 1);
 }`;
 
 // Simulates on the gpu and reads the water under each sheet back, so the sheets drift with it, drawn in the canvas' CSS colors,
@@ -468,15 +502,22 @@ function drawOcean(light) {
     });
   };
 
-  // The lines in the canvas' color, the water in its background color, and the light in its border color.
+  // The lines in the canvas' color, the water in its background color, the light in its border color, the glints in its
+  // outline color and their bloom in its text decoration color, as strong and blooming as its --glint-strength and --glint-bloom.
   let paint = () => {
     let style = getComputedStyle(canvas);
     [[gl, programs.draw], [seatGl, seatDraw]].forEach(([context, draw]) => {
       context.useProgram(draw.program);
-      [["color", style.color], ["tone", style.backgroundColor], ["glow", style.borderTopColor]]
+      context.uniform1f(draw.strength, parseFloat(style.getPropertyValue("--glint-strength")) || 0);
+      context.uniform1f(draw.bloom, parseFloat(style.getPropertyValue("--glint-bloom")) || 0);
+      [["color", style.color], ["tone", style.backgroundColor], ["glow", style.borderTopColor], ["glint", style.outlineColor],
+        ["aura", style.textDecorationColor]]
         .forEach(([name, value]) => context.uniform3fv(draw[name], value.match(/\d+/g).map((c) => c / 255)));
     });
   };
+
+  // Where across the water the sun, or the moon, is, over the middle of the window.
+  let sunAt = () => view[0] / 2;
 
   // Steps at a fixed rate whatever the frame rate, catching up at most a tenth of a second.
   let lastTime = 0;
@@ -498,6 +539,7 @@ function drawOcean(light) {
     gl.uniform1f(programs.draw.scroll, scrollY / 2 / side);
     gl.uniform2f(programs.draw.lamp, light.x / side, (innerHeight + reach - light.y) / side);
     gl.uniform1f(programs.draw.behind, shift);
+    gl.uniform1f(programs.draw.sun, sunAt());
     pass(programs.draw, null);
     // Put back over the window as it is drawn, undoing the half of this scroll the browser moved it by.
     canvas.style.translate = `0 ${(timeline ? scrollY / 2 : 0) - reach}px`;
@@ -505,6 +547,7 @@ function drawOcean(light) {
     seatGl.uniform4fv(seatDraw.sheets, sheetData);
     seatGl.uniform4fv(seatDraw.drifts, driftData);
     seatGl.uniform2f(seatDraw.lamp, light.x / side, (innerHeight + reach - light.y) / side);
+    seatGl.uniform1f(seatDraw.sun, sunAt());
     seatGl.uniform1f(seatDraw.lift, around.reduce((sum, point, i) => sum + samples[(ICE_SHEETS + i) * 4 + 2], 0));
     seatGl.uniform2f(seatDraw.origin, (box.left - scrollX) / side, (innerHeight + reach - box.top - box.height + scrollY) / side);
     seatGl.viewport(0, 0, seatCanvas.width, seatCanvas.height);

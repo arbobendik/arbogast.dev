@@ -17,6 +17,12 @@ html {
   --name: #282828;
   --shadow-dark: #73858a;
   --light: #f2fdff;
+  /* the sun's glints on the water, white, as any tint of sunlight would be darker than the pale water, the moon's on the dark theme */
+  --glint: #fff;
+  /* how far from the lines' color towards it the glints go, and how much they bloom around them, in a haze of this color */
+  --glint-strength: 1;
+  --glint-bloom: .8;
+  --glint-aura: #fff;
   /* how much the panes the text sits on blur the sea behind them */
   --pane-blur: .2rem;
   /* their edges look like the ocean's lines, the text color at OCEAN_INK and OCEAN_LINE_WIDTH as in ocean.js */
@@ -39,6 +45,10 @@ html[data-theme="dark"] {
   --name: #ccc;
   --shadow-dark: #2e2e3f;
   --light: #2b1258;
+  --glint: #c8d4ff;
+  --glint-strength: .7;
+  --glint-bloom: .5;
+  --glint-aura: #c8d4ff;
 }
 
 html::-webkit-scrollbar {
@@ -733,8 +743,9 @@ html[data-theme="dark"] #darkModeIcon {
   overflow: clip;
 }
 
-/* drawn by ocean.js, lines in its color on water in its background color, lit in its border color, which no border shows,
-   fixed over the window and moved up at half the scroll speed by the browser where it can, ocean.js putting it back as it draws */
+/* drawn by ocean.js, lines in its color on water in its background color, lit in its border color, glinting in its outline color
+   and blooming in its text decoration color, which no border, outline or text shows, fixed over the window and moved up at half
+   the scroll speed by the browser where it can, ocean.js putting it back as it draws */
 #ocean {
   z-index: -1;
   position: fixed;
@@ -745,6 +756,8 @@ html[data-theme="dark"] #darkModeIcon {
   color: var(--text);
   background-color: var(--tone);
   border-color: var(--light);
+  outline-color: var(--glint);
+  text-decoration-color: var(--glint-aura);
 }
 
 @supports (animation-timeline: scroll()) {

@@ -963,7 +963,7 @@ html[data-theme="dark"] #darkModeIcon {
   background-color: var(--tone);
 }
 
-/* spans the page, holding the spheal's sheet where it lies on the page, and cuts it off where the page ends */
+/* spans the page, holding the ocean and the spheal's sheet where it lies on the page, and cuts them off where the page ends */
 #sea {
   z-index: -1;
   position: absolute;
@@ -973,35 +973,21 @@ html[data-theme="dark"] #darkModeIcon {
 
 /* drawn by ocean.js, lines in its color on water in its background color, lit in its border color, glinting in its outline color,
    blooming in its text decoration color and the buoy's lamp in its column rule color, which no border, outline, text or column
-   shows, fixed over the window and moved up at half the scroll speed by the browser where it can, ocean.js putting it back as it
-   draws */
+   shows, sticking to the window rather than fixed to it, as browsers draw a sticking element where they say it is, but not
+   always a fixed one, as tall as the window gets once a phone's toolbar slid away */
 #ocean {
   z-index: -1;
-  position: fixed;
+  position: sticky;
   top: 0;
-  left: 0;
+  display: block;
   width: 100%;
-  will-change: transform;
+  height: 100lvh;
   color: var(--text);
   background-color: var(--tone);
   border-color: var(--light);
   outline-color: var(--glint);
   text-decoration-color: var(--glint-aura);
   column-rule-color: var(--lamp);
-}
-
-@supports (animation-timeline: scroll()) {
-  #ocean {
-    animation: sea linear both;
-    animation-timeline: scroll(root);
-    animation-range: 0 100000px;
-  }
-}
-
-@keyframes sea {
-  to {
-    transform: translateY(-50000px);
-  }
 }
 
 /* the spheal's sheet, drawn by ocean.js, which places it under the spheal */

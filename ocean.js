@@ -53,8 +53,6 @@ const ICE_RIM = .3;
 const ICE_RIM_WIDTH = .01;
 const ICE_SHINE = 60;
 const ICE_RELIEF = .25;
-// How far the ocean reaches above and below the window, as a fraction of its height, so scrolling ahead of it never shows its end.
-const OCEAN_OVERSCAN = .1;
 // Seconds the page has to rest after scrolling before the water under the sheets is read back again, and between two readings,
 // as each waits on the gpu, while the sheets take longer than that to follow the water anyway.
 const OCEAN_REST = .25;
@@ -309,13 +307,14 @@ void main() {
   // the 8 bits it ends up in, so it fades without bands.
   float buoy = length(p - foot);
   float pulse = mix(float(${BUOY_DIM}), 1., .5 + .5 * sin(time * float(${2 * Math.PI / BUOY_PULSE})));
-  // The buoy's own shadow, falling on the waves, raised with them as the lines are, taking away the lamp's light, by as much as the
-  // theme's --buoy-shadow, but not its reflection, which doesn't light the water.
+  // The buoy's own shadow, falling on the waves, raised with them as the lines are, as far as they stand above the water under
+  // the float, which rides them, taking away the lamp's light, by as much as the theme's --buoy-shadow, but not its reflection,
+  // which doesn't light the water.
   vec2 b = p - foot;
-  vec2 plan = vec2(b.x, (b.y + h / lines) * float(${BUOY_FLAT}));
   float shadow = 0.;
-  // Its rays faded to a hundredth well within this.
-  if (length(plan) < floatSize + 5. * float(${BUOY_RAY})) {
+  // Its rays faded to a hundredth well within this, waves raising it by a few line spacings at most.
+  if (length(vec2(b.x, b.y * float(${BUOY_FLAT}))) < floatSize + 5. * float(${BUOY_RAY}) + .1) {
+    vec2 plan = vec2(b.x, (b.y + (h - height(foot)) / lines) * float(${BUOY_FLAT}));
     shadow = 1. - smoothstep(1.9 * floatSize, 2.2 * floatSize, length(plan));
     vec2 legs[3] = vec2[3](${BUOY_LEGS.map(([x, y]) => `vec2(${x}, ${y})`).join(", ")});
     for (int i = 0; i < 3; i++) {
@@ -388,13 +387,12 @@ void main() {
 // Simulates on the gpu and reads the water under each sheet back, so the sheets drift with it, drawn in the canvas' CSS colors,
 // so it follows the theme, lit by the light lightScene moves.
 function drawOcean(light) {
-  // The water, fixed over the window and moved at half the scroll speed by the browser where it can, and the spheal's sheet on
-  // a canvas of its own under the spheal, scrolling with the page, so neither trails the browser's own scrolling.
+  // The water, sticking to the window, its lines moved up at half the scroll speed as it is drawn, and the spheal's sheet on a
+  // canvas of its own under the spheal, scrolling with the page, so it doesn't trail the browser's own scrolling.
   let canvas = document.getElementById("ocean");
   let seatCanvas = document.getElementById("seat");
   let gl = canvas.getContext("webgl2");
   let seatGl = seatCanvas.getContext("webgl2");
-  let timeline = CSS.supports("animation-timeline: scroll()");
   if (!gl || !gl.getExtension("EXT_color_buffer_float")) return;
 
   let compile = (gl, source) => {
@@ -438,15 +436,25 @@ function drawOcean(light) {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
     return { texture, framebuffer };
   };
-  let reach = 0;
+  // Where the canvas lies in the window as it is drawn, measured every frame, as it only sticks to the window until the page ends,
+  // and the shorter side when it was sized, so what the page places on the water lands where it is drawn.
+  let edge = {};
+  let unit = 1;
+  let water = (x, y) => [(x - edge.left) / unit, (edge.bottom - y) / unit];
+  let locate = () => {
+    let rect = canvas.getBoundingClientRect();
+    edge = { left: rect.left, bottom: rect.bottom };
+    return rect;
+  };
   let resize = () => {
     let side = Math.min(innerWidth, innerHeight);
-    reach = innerHeight * OCEAN_OVERSCAN;
-    view = [innerWidth / side, (innerHeight + 2 * reach) / side];
+    // As large as the page makes it, see #ocean in style.css.
+    let rect = locate();
+    view = [rect.width / side, rect.height / side];
     let density = Math.min(devicePixelRatio, OCEAN_DENSITY);
-    canvas.width = innerWidth * density;
-    canvas.height = (innerHeight + 2 * reach) * density;
-    canvas.style.height = innerHeight + 2 * reach + "px";
+    canvas.width = rect.width * density;
+    canvas.height = rect.height * density;
+    unit = side;
     width = Math.round(view[0] * OCEAN_CELLS);
     height = Math.round(view[1] * OCEAN_CELLS);
     [...states, ...pressures].forEach(({ texture, framebuffer }) => {
@@ -566,9 +574,8 @@ function drawOcean(light) {
       sheets.forEach((sheet, i) => gl.readPixels(cellAt(sheet.x, width), cellAt(sheet.y, height), 1, 1, gl.RGBA, gl.FLOAT, i * 16));
       around.forEach(([dx, dy], i) => gl.readPixels(cellAt(seat.x + dx * seat.size, width), cellAt(seat.y + dy * seat.size, height),
         1, 1, gl.RGBA, gl.FLOAT, (ICE_SHEETS + i) * 16));
-      let side = Math.min(innerWidth, innerHeight);
-      gl.readPixels(cellAt(light.foot[0] / side, width), cellAt((innerHeight + reach - light.foot[1]) / side, height), 1, 1,
-        gl.RGBA, gl.FLOAT, (ICE_SHEETS + 5) * 16);
+      let [footX, footY] = water(...light.foot);
+      gl.readPixels(cellAt(footX, width), cellAt(footY, height), 1, 1, gl.RGBA, gl.FLOAT, (ICE_SHEETS + 5) * 16);
       fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     }
     light.flow = [samples[(ICE_SHEETS + 5) * 4], samples[(ICE_SHEETS + 5) * 4 + 1]];
@@ -587,12 +594,13 @@ function drawOcean(light) {
     });
     // Its speed through the water, nothing when it is first placed.
     let side = Math.min(innerWidth, innerHeight);
-    let y = (innerHeight + reach - place.y + scrollY) / side;
+    let y = water(0, place.y - scrollY)[1];
     let vy = elapsed && (y - seat.y - scrolled) / elapsed;
     Object.assign(seat, { x: place.x / side, y, size: place.size / side });
     // The buoy's float, which lightScene moves, its speed through the water worked out like the spheal's sheet's, bumping the sheets
     // as one, how they bump it handed back to lightScene.
-    let moored = { x: light.foot[0] / side, y: (innerHeight + reach - light.foot[1]) / side, size: light.size / side };
+    let [mooredX, mooredY] = water(...light.foot);
+    let moored = { x: mooredX, y: mooredY, size: light.size / side };
     let floating = [elapsed && (moored.x - mooredAt.x) / elapsed, elapsed && (moored.y - mooredAt.y - scrolled) / elapsed];
     Object.assign(moored, { vx: floating[0], vy: floating[1] });
     mooredAt = moored;
@@ -653,6 +661,7 @@ function drawOcean(light) {
   let lastScroll = scrollY;
   let seatTurn = false;
   let frame = (time) => {
+    locate();
     let seconds = time / 1000;
     let elapsed = Math.min(seconds - lastTime, .1);
     lastTime = seconds;
@@ -667,7 +676,7 @@ function drawOcean(light) {
     gl.uniform1f(programs.draw.time, seconds);
     gl.uniform1f(programs.draw.scroll, scrollY / 2 / side);
     // The buoy's float, and how high the lamp stands over it.
-    let foot = [light.foot[0] / side, (innerHeight + reach - light.foot[1]) / side];
+    let foot = water(...light.foot);
     let mast = Math.max(0, light.foot[1] - light.y) / side;
     gl.uniform2fv(programs.draw.foot, foot);
     gl.uniform1f(programs.draw.mast, mast);
@@ -685,19 +694,16 @@ function drawOcean(light) {
       seatGl.uniform1f(seatDraw.floatSize, light.size / side);
       seatGl.uniform1f(seatDraw.sun, sunAt());
       seatGl.uniform1f(seatDraw.lift, around.reduce((sum, point, i) => sum + samples[(ICE_SHEETS + i) * 4 + 2], 0));
-      seatGl.uniform2f(seatDraw.origin, (box.left - scrollX) / side, (innerHeight + reach - box.top - box.height + scrollY) / side);
+      seatGl.uniform2fv(seatDraw.origin, water(box.left - scrollX, box.top + box.height - scrollY));
       seatGl.viewport(0, 0, seatCanvas.width, seatCanvas.height);
       seatGl.drawArrays(seatGl.TRIANGLES, 0, 3);
     }
-    // Put back over the window as it is drawn, undoing the half of this scroll the browser moved it by, last, as reading the
-    // scroll after writing a style waits for it.
-    canvas.style.translate = `0 ${(timeline ? scrollY / 2 : 0) - reach}px`;
     requestAnimationFrame(frame);
   };
 
   let push = (x, y, dx, dy) => {
     let side = Math.min(innerWidth, innerHeight);
-    pointer = [x / side, (innerHeight + reach - y) / side, pointer[2] + dx / side / OCEAN_STEP, pointer[3] - dy / side / OCEAN_STEP];
+    pointer = [...water(x, y), pointer[2] + dx / side / OCEAN_STEP, pointer[3] - dy / side / OCEAN_STEP];
   };
   window.addEventListener("pointermove", (event) => {
     if (event.pointerType !== "touch") push(event.clientX, event.clientY, event.movementX, event.movementY);
@@ -712,8 +718,8 @@ function drawOcean(light) {
   }, { passive: true });
   // Sheets are dragged, except the spheal's, held where they were taken, a held one taking no clicks or text selection.
   let spot = (event) => {
-    let side = Math.min(innerWidth, innerHeight);
-    return { x: event.clientX / side, y: (innerHeight + reach - event.clientY) / side };
+    let [x, y] = water(event.clientX, event.clientY);
+    return { x, y };
   };
   window.addEventListener("pointerdown", (event) => {
     let { x, y } = spot(event);

@@ -835,9 +835,10 @@ html[data-theme="dark"] #darkModeIcon {
   overflow: clip;
 }
 
-/* drawn by ocean.js, lines in its color on water in its background color, lit in its border color, glinting in its outline color
-   and blooming in its text decoration color, which no border, outline or text shows, fixed over the window and moved up at half
-   the scroll speed by the browser where it can, ocean.js putting it back as it draws */
+/* drawn by ocean.js, lines in its color on water in its background color, lit in its border color, glinting in its outline color,
+   blooming in its text decoration color and the buoy's lamp in its column rule color, which no border, outline, text or column
+   shows, fixed over the window and moved up at half the scroll speed by the browser where it can, ocean.js putting it back as it
+   draws */
 #ocean {
   z-index: -1;
   position: fixed;
@@ -850,6 +851,7 @@ html[data-theme="dark"] #darkModeIcon {
   border-color: var(--light);
   outline-color: var(--glint);
   text-decoration-color: var(--glint-aura);
+  column-rule-color: var(--lamp);
 }
 
 @supports (animation-timeline: scroll()) {

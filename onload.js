@@ -5,9 +5,16 @@ const TYPING_START = 400;
 const TYPING_INTERVAL = 100;
 // Distance from the light, as a fraction of vmin, at which shadows reach full length.
 const LIGHT_RANGE = .5;
-const LIGHT_ORBIT_PERIOD = 20000;
-// How far the light strays from its orbit along a smooth, irregular path, as a fraction of the window.
-const LIGHT_WANDER = .05;
+// The light is the lamp on the buoy moored beside the links. The water under it, read back by drawOcean, drags it along by
+// BUOY_DRAG per second, the mooring pulls it back by BUOY_SPRING per second squared per shorter side of the window, and the
+// chain lets it get at most BUOY_REACH shorter sides away.
+const BUOY_DRAG = .3;
+const BUOY_SPRING = .6;
+const BUOY_REACH = .1;
+// How far, in shorter sides, the swell sways it about on top of that, and how far in degrees it rocks it about its float, along
+// sines whose periods never line up.
+const BUOY_SWAY = .006;
+const BUOY_ROCK = 6;
 // Shadows only repaint when their direction crosses one of these steps per unit, too small to see.
 const SHADOW_STEPS = 8;
 const BLINK_DURATION = 200;
@@ -128,9 +135,11 @@ function castShadows() {
   });
 }
 
-// A point light orbits the window, every shadow on the page is cast away from it. Returns where it is, for drawOcean to draw it.
+// A lamp on a buoy floats on the ocean, every shadow on the page is cast away from it. Returns where it and the buoy's float at
+// the waterline are in the window, for drawOcean to light the water from, and takes the water's flow under the buoy from
+// drawOcean, upwards in its units.
 function lightScene() {
-  let light = { x: 0, y: 0 };
+  let light = { x: 0, y: 0, foot: [0, 0], flow: [0, 0] };
   let elements = Array.from(document.querySelectorAll("h1, h2, p, li, #name, #nav, #dsgvo, #spheal"));
   let spheal = elements.indexOf(document.getElementById("spheal"));
   let x = 0;
@@ -185,16 +194,64 @@ function lightScene() {
     if (!frame) frame = requestAnimationFrame(update);
   };
 
-  // The light orbits the viewport, starting top left, wandering off it by sines whose periods never line up.
+  // Where on the page the lamp and the float at the waterline are while the buoy rests at its mooring, measured on its box, which
+  // it never moves, from its picture's coordinates, where the float's top is at 0 0 and its bottom at 0 8.
+  let buoyBox = document.getElementById("buoy");
+  let buoyPicture = buoyBox.querySelector("svg");
+  let lamp = document.getElementById("buoyLamp");
+  let mooring = null;
+  let moor = () => {
+    let rect = buoyBox.getBoundingClientRect();
+    let view = buoyPicture.viewBox.baseVal;
+    let at = (px, py) => [rect.left + scrollX + (px - view.x) / view.width * rect.width,
+      rect.top + scrollY + (py - view.y) / view.height * rect.height];
+    mooring = { foot: at(0, 8), lamp: at(lamp.cx.baseVal.value, lamp.cy.baseVal.value) };
+  };
+  // Its lamp pulses as its light on the water does, which drawOcean times from when the page started.
+  buoyBox.querySelectorAll(".beacon").forEach((beacon) => beacon.getAnimations().forEach((animation) => animation.startTime = 0));
+
+  // The buoy drifts with the water and swings back on its mooring, where it rests a little downstream of the current, so it only
+  // moves as the swell sways and rocks it, until a passing sheet or a stirring pointer sets the water under it moving.
+  // Its distance from the mooring and its speed in shorter sides, downwards on the page.
+  let buoy = { x: 0, y: 0, vx: 0, vy: 0 };
+  let lastTime = 0;
   let wander = (t) => .6 * Math.sin(t * .9) + .4 * Math.sin(t * 2.3 + 1);
-  let orbit = (time) => {
-    let angle = 2 * Math.PI * time / LIGHT_ORBIT_PERIOD + 1.25 * Math.PI;
-    x = innerWidth * (.5 + .4 * Math.cos(angle) + LIGHT_WANDER * wander(time / 1000));
-    y = innerHeight * (.5 + .4 * Math.sin(angle) + LIGHT_WANDER * wander(time / 1000 + 7));
+  let bob = (time) => {
+    if (stale) moor();
+    let elapsed = Math.min((time - lastTime) / 1000, .1);
+    lastTime = time;
+    let side = Math.min(innerWidth, innerHeight);
+    buoy.vx += (BUOY_DRAG * (light.flow[0] - buoy.vx) - BUOY_SPRING * buoy.x) * elapsed;
+    buoy.vy += (BUOY_DRAG * (-light.flow[1] - buoy.vy) - BUOY_SPRING * buoy.y) * elapsed;
+    buoy.x += buoy.vx * elapsed;
+    buoy.y += buoy.vy * elapsed;
+    // The chain stops it, taking away its speed away from the mooring.
+    let distance = Math.hypot(buoy.x, buoy.y);
+    if (distance > BUOY_REACH) {
+      let outwards = Math.max(0, (buoy.vx * buoy.x + buoy.vy * buoy.y) / distance);
+      buoy.vx -= outwards * buoy.x / distance;
+      buoy.vy -= outwards * buoy.y / distance;
+      buoy.x *= BUOY_REACH / distance;
+      buoy.y *= BUOY_REACH / distance;
+    }
+    let t = time / 2000;
+    let dx = side * (buoy.x + BUOY_SWAY * wander(t));
+    let dy = side * (buoy.y + .6 * BUOY_SWAY * wander(t + 7));
+    let rock = BUOY_ROCK * wander(1.3 * t + 3);
+    // The lamp turns with it about the float's bottom.
+    let [footX, footY] = mooring.foot;
+    let [lampX, lampY] = mooring.lamp;
+    let angle = rock * Math.PI / 180;
+    x = footX + (lampX - footX) * Math.cos(angle) - (lampY - footY) * Math.sin(angle) + dx - scrollX;
+    y = footY + (lampX - footX) * Math.sin(angle) + (lampY - footY) * Math.cos(angle) + dy - scrollY;
+    light.foot = [footX + dx - scrollX, footY + dy - scrollY];
     // This update covers any a scroll or resize queued for the same frame.
     cancelAnimationFrame(frame);
     update();
-    requestAnimationFrame(orbit);
+    // Moved only after, as reading the scroll after writing a style waits for it.
+    buoyPicture.style.translate = `${dx}px ${dy}px`;
+    buoyPicture.style.rotate = `${rock}deg`;
+    requestAnimationFrame(bob);
   };
 
   window.addEventListener("scroll", () => moveLight(x, y));
@@ -205,7 +262,12 @@ function lightScene() {
   // Any lit element, its section or the page changing size may move the others.
   let resizes = new ResizeObserver(() => stale = true);
   [...elements, ...document.getElementsByClassName("subsection"), document.body].forEach((element) => resizes.observe(element));
-  requestAnimationFrame(orbit);
+  moor();
+  light.foot = [mooring.foot[0] - scrollX, mooring.foot[1] - scrollY];
+  requestAnimationFrame((time) => {
+    lastTime = time;
+    bob(time);
+  });
   return light;
 }
 

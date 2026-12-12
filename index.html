@@ -140,6 +140,40 @@
               </li>
             </ul>
           </div>
+          <!-- The buoy carrying the lamp that lights the page, moored here, seen from above at a slant like the sheets: a round float
+               with the top of it at 0 0 and the bottom at 0 8, a cage on it and the lamp on top, rocked and pushed about by onload.js. -->
+          <div id="buoy" aria-hidden="true">
+            <svg viewBox="-26 -64 52 80">
+              <defs>
+                <radialGradient id="buoyHalo">
+                  <stop offset="0" class="glowing"/>
+                  <stop offset="1" class="glowing" stop-opacity="0"/>
+                </radialGradient>
+                <!-- Its round side, darkening towards its edges, with a sheen where it faces the sky over the viewer's left. -->
+                <linearGradient id="buoySide">
+                  <stop offset="0" class="dim"/>
+                  <stop offset=".3" class="fill"/>
+                  <stop offset=".38" class="sheen"/>
+                  <stop offset=".48" class="fill"/>
+                  <stop offset="1" class="dim"/>
+                </linearGradient>
+                <!-- Its top, lit warmly by the lamp right above it, and catching the sky towards its far edge. -->
+                <radialGradient id="buoyTop" cx=".5" cy=".55" r=".6">
+                  <stop offset="0" class="warm"/>
+                  <stop offset=".6" class="fill"/>
+                  <stop offset="1" class="sheen"/>
+                </radialGradient>
+              </defs>
+              <path class="hull side" d="M -16 0 V 8 A 16 8 0 0 0 16 8 V 0 Z"/>
+              <ellipse class="hull top" cx="0" cy="0" rx="16" ry="8"/>
+              <path class="cage" d="M -7 -1 L -2 -34 M 7 -1 L 2 -34 M 0 3 L 0 -34"/>
+              <ellipse class="hull top" cx="0" cy="-34" rx="5" ry="2.5"/>
+              <g class="beacon">
+                <circle class="halo" cx="0" cy="-39" r="22" fill="url(#buoyHalo)"/>
+                <circle id="buoyLamp" class="lamp" cx="0" cy="-39" r="4"/>
+              </g>
+            </svg>
+          </div>
         </section>
       </div>
     </div>

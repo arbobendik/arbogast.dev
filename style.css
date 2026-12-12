@@ -23,6 +23,8 @@ html {
   --glint-strength: 1;
   --glint-bloom: .8;
   --glint-aura: #fff;
+  /* the buoy's lamp, a warm light, the same by day and night */
+  --lamp: #ffb547;
   /* how much the panes the text sits on blur the sea behind them */
   --pane-blur: .2rem;
   /* their edges look like the ocean's lines, the text color at OCEAN_INK and OCEAN_LINE_WIDTH as in ocean.js */
@@ -619,6 +621,91 @@ html[data-theme="dark"] .webIcon::before {
   }
 }
 
+/* moored beside the links, in the middle of the room right of them, its float's bottom 90% of the way down its picture, which
+   it rocks about, outlined in the ocean's ink, three times as strong, in the water's color, shaded round and catching the sky
+   and the lamp, which glows warm, pulsing as the light it casts on the water does in ocean.js */
+#buoy {
+  flex: none;
+  width: 4rem;
+  margin: auto;
+  pointer-events: none;
+}
+
+#buoy svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  transform-origin: 50% 90%;
+  will-change: translate, rotate;
+}
+
+#buoy .hull, #buoy .cage {
+  stroke: color-mix(in srgb, var(--text) 40%, transparent);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+#buoy .top {
+  fill: url("#buoyTop");
+}
+
+#buoy .side {
+  fill: url("#buoySide");
+}
+
+#buoy .fill {
+  stop-color: var(--tone);
+}
+
+#buoy .dim {
+  stop-color: color-mix(in srgb, var(--tone) 70%, var(--text));
+}
+
+#buoy .sheen {
+  stop-color: color-mix(in srgb, var(--tone) 30%, var(--glint));
+}
+
+#buoy .warm {
+  stop-color: color-mix(in srgb, var(--tone) 55%, var(--lamp));
+}
+
+#buoy .cage {
+  fill: none;
+}
+
+#buoy .glowing {
+  stop-color: var(--lamp);
+}
+
+#buoy .halo {
+  opacity: .7;
+}
+
+#buoy .lamp {
+  fill: var(--lamp);
+  filter: drop-shadow(0 0 .2rem var(--lamp));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #buoy .beacon {
+    animation: beacon 6s steps(6) infinite;
+  }
+}
+
+/* close to the sine ocean.js pulses the lamp's light on the water by, onload.js starting both at the same time */
+@keyframes beacon {
+  0%, 100% {
+    opacity: .9;
+  }
+  25% {
+    opacity: 1;
+  }
+  75% {
+    opacity: .8;
+  }
+}
+
 /* too narrow for two columns, everything follows in one centered column */
 @media (max-width: 62.5rem), (max-aspect-ratio: 143/100) {
   #whoami {
@@ -636,6 +723,11 @@ html[data-theme="dark"] .webIcon::before {
     flex: none;
     width: max(80vmin, 45vw);
     max-width: none;
+  }
+
+  /* above the links, between them and the dev work */
+  #buoy {
+    order: -1;
   }
 }
 

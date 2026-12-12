@@ -490,8 +490,8 @@ function revealContent() {
   let update = (time) => {
     let seconds = (time - lastTime) / 1000;
     lastTime = time;
-    // Read all positions before writing any style to avoid a layout per element.
-    let rects = items.map((item) => item.section.getBoundingClientRect());
+    // From where the sections are on the page, measured again only once it changes size, so this never waits for a layout.
+    let rects = places.map(({ top, bottom }) => ({ top: top - scrollY, bottom: bottom - scrollY }));
     let settled = true;
     items.forEach((item, i) => {
       // Whatever left the window fades in again when it reappears.
@@ -519,6 +519,11 @@ function revealContent() {
     });
   };
 
+  let places = [];
+  new ResizeObserver(() => places = items.map(({ section }) => {
+    let rect = section.getBoundingClientRect();
+    return { top: rect.top + scrollY, bottom: rect.bottom + scrollY };
+  })).observe(document.body);
   items.forEach(applyBlur);
   window.addEventListener("scroll", wake);
   window.addEventListener("resize", wake);

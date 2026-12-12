@@ -10,9 +10,11 @@ const OCEAN_STEP = 1 / 60;
 const OCEAN_ITERATIONS = 12;
 // Seconds simulated before the ocean is first drawn, so the swell has already rolled in.
 const OCEAN_WARMUP = 10;
+// Seconds of it simulated per frame, so the page keeps going, as the ocean is only drawn once warm.
+const OCEAN_WARMUP_PER_FRAME = 2;
 // Drawn at the screen's own resolution, but at most OCEAN_DENSITY pixels per CSS pixel, its lines fading out over
 // OCEAN_LINE_WIDTH CSS pixels to either side, with lines this many rem apart.
-const OCEAN_DENSITY = 2;
+const OCEAN_DENSITY = 1;
 const OCEAN_LINE_WIDTH = 2;
 const OCEAN_LINE_SPACING = 1;
 // How strongly the lines show, faint enough to stay behind the text, and how far the light reaches, per shorter side.
@@ -52,7 +54,7 @@ const ICE_RIM_WIDTH = .01;
 const ICE_SHINE = 60;
 const ICE_RELIEF = .25;
 // How far the ocean reaches above and below the window, as a fraction of its height, so scrolling ahead of it never shows its end.
-const OCEAN_OVERSCAN = .25;
+const OCEAN_OVERSCAN = .1;
 // Seconds the page has to rest after scrolling before the water under the sheets is read back again, and between two readings,
 // as each waits on the gpu, while the sheets take longer than that to follow the water anyway.
 const OCEAN_REST = .25;
@@ -170,8 +172,9 @@ float finger(vec2 p, vec2 center) {
   return exp(-dot(p - center, p - center) / float(${POINTER_RADIUS ** 2}));
 }
 
-// Sheet i, or after them the buoy's round float.
+// Sheet i, or after them the buoy's round float, a sheet's edge only worked out near it, as no corner reaches 1.25 sizes out.
 float under(vec2 p, int i) {
+  if (i < ${ICE_SHEETS} && length(p - sheets[i].xy) > 1.25 * sheets[i].z + 1. / float(${OCEAN_CELLS})) return 0.;
   return clamp(.5 - (i < ${ICE_SHEETS} ? edge(p, i) : length(p - buoy.xy) - buoy.z) * float(${OCEAN_CELLS}), 0., 1.);
 }
 
@@ -479,7 +482,7 @@ function drawOcean(light) {
   let held = null;
   // How many cells the water still has to move up as the page scrolled, moved a whole cell at a time.
   let shift = 0;
-  let simulate = (time) => {
+  let simulate = (time, settle = true) => {
     let cells = Math.trunc(shift);
     shift -= cells;
     gl.useProgram(programs.water.program);
@@ -489,6 +492,8 @@ function drawOcean(light) {
     pointer = [-1, -1, 0, 0];
     pass(programs.water, states[1]);
     states.reverse();
+    // Warming up, only the waves roll in, the flow left unsettled, which takes most of the work.
+    if (!settle) return;
     pass(programs.divergence, pressures[1]);
     pressures.reverse();
     for (let i = 0; i < OCEAN_ITERATIONS; i++) {
@@ -646,6 +651,7 @@ function drawOcean(light) {
   let lastTime = 0;
   let pending = 0;
   let lastScroll = scrollY;
+  let seatTurn = false;
   let frame = (time) => {
     let seconds = time / 1000;
     let elapsed = Math.min(seconds - lastTime, .1);
@@ -669,19 +675,23 @@ function drawOcean(light) {
     gl.uniform1f(programs.draw.behind, shift);
     gl.uniform1f(programs.draw.sun, sunAt());
     pass(programs.draw, null);
-    // Put back over the window as it is drawn, undoing the half of this scroll the browser moved it by.
+    // The spheal's sheet only every other frame, as it moves slowly.
+    if (seatTurn = !seatTurn) {
+      seatGl.useProgram(seatDraw.program);
+      seatGl.uniform4fv(seatDraw.sheets, sheetData);
+      seatGl.uniform4fv(seatDraw.drifts, driftData);
+      seatGl.uniform2fv(seatDraw.foot, foot);
+      seatGl.uniform1f(seatDraw.mast, mast);
+      seatGl.uniform1f(seatDraw.floatSize, light.size / side);
+      seatGl.uniform1f(seatDraw.sun, sunAt());
+      seatGl.uniform1f(seatDraw.lift, around.reduce((sum, point, i) => sum + samples[(ICE_SHEETS + i) * 4 + 2], 0));
+      seatGl.uniform2f(seatDraw.origin, (box.left - scrollX) / side, (innerHeight + reach - box.top - box.height + scrollY) / side);
+      seatGl.viewport(0, 0, seatCanvas.width, seatCanvas.height);
+      seatGl.drawArrays(seatGl.TRIANGLES, 0, 3);
+    }
+    // Put back over the window as it is drawn, undoing the half of this scroll the browser moved it by, last, as reading the
+    // scroll after writing a style waits for it.
     canvas.style.translate = `0 ${(timeline ? scrollY / 2 : 0) - reach}px`;
-    seatGl.useProgram(seatDraw.program);
-    seatGl.uniform4fv(seatDraw.sheets, sheetData);
-    seatGl.uniform4fv(seatDraw.drifts, driftData);
-    seatGl.uniform2fv(seatDraw.foot, foot);
-    seatGl.uniform1f(seatDraw.mast, mast);
-    seatGl.uniform1f(seatDraw.floatSize, light.size / side);
-    seatGl.uniform1f(seatDraw.sun, sunAt());
-    seatGl.uniform1f(seatDraw.lift, around.reduce((sum, point, i) => sum + samples[(ICE_SHEETS + i) * 4 + 2], 0));
-    seatGl.uniform2f(seatDraw.origin, (box.left - scrollX) / side, (innerHeight + reach - box.top - box.height + scrollY) / side);
-    seatGl.viewport(0, 0, seatCanvas.width, seatCanvas.height);
-    seatGl.drawArrays(seatGl.TRIANGLES, 0, 3);
     requestAnimationFrame(frame);
   };
 
@@ -724,6 +734,10 @@ function drawOcean(light) {
   for (let i = 0; i < ICE_SHEETS / 2; i++) spawn(Math.random() * view[0], Math.random() * view[1]);
   let now = performance.now() / 1000;
   drift(now, 0, 0);
-  for (let time = now - OCEAN_WARMUP; time < now; time += OCEAN_STEP) simulate(time);
-  requestAnimationFrame(frame);
+  let warmth = now - OCEAN_WARMUP;
+  let warm = () => {
+    for (let end = Math.min(warmth + OCEAN_WARMUP_PER_FRAME, now); warmth < end; warmth += OCEAN_STEP) simulate(warmth, false);
+    requestAnimationFrame(warmth < now ? warm : frame);
+  };
+  warm();
 }

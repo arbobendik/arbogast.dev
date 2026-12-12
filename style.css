@@ -496,14 +496,14 @@ li a {
   }
 }
 
-/* breathes all the time, puffing out its snout with every breath */
+/* breathes all the time, puffing out its snout with every breath, in steps too small to see, as each renders its shading again */
 @media (prefers-reduced-motion: no-preference) {
   #sphealBody {
-    animation: breathe 4s ease-in-out infinite;
+    animation: breathe 4s steps(10) infinite;
   }
 
   #sphealSnout {
-    animation: puff 4s ease-in-out infinite;
+    animation: puff 4s steps(10) infinite;
   }
 }
 

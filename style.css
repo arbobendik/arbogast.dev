@@ -270,8 +270,8 @@ li a {
   left: calc(.055 * var(--width));
   top: calc(.01 * var(--width) * 730 / 900);
   width: var(--width);
-  /* Antialiasing */
-  filter: blur(1px);
+  /* shaded by the sun or moon, see #sphealShade in index.html */
+  filter: url("#sphealShade");
   margin: 0 auto;
 }
 
@@ -824,6 +824,13 @@ html[data-theme="dark"] #darkModeIcon {
   --glow: #000;
   width: 3rem;
   background-color: var(--glow);
+}
+
+/* only holds filters, taking no room */
+#filters {
+  position: absolute;
+  width: 0;
+  height: 0;
 }
 
 #background {

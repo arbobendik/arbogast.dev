@@ -15,6 +15,8 @@ const BUOY_REACH = .1;
 // sines whose periods never line up.
 const BUOY_SWAY = .006;
 const BUOY_ROCK = 6;
+// The moon's light on the spheal at night, a pale blue.
+const SPHEAL_MOONLIGHT = "#d6deff";
 // Shadows only repaint when their direction crosses one of these steps per unit, too small to see.
 const SHADOW_STEPS = 8;
 const BLINK_DURATION = 200;
@@ -142,6 +144,10 @@ function lightScene() {
   let light = { x: 0, y: 0, foot: [0, 0], size: 0, flow: [0, 0], kick: [0, 0] };
   let elements = Array.from(document.querySelectorAll("h1, h2, p, li, #name, #nav, #dsgvo, #spheal"));
   let spheal = elements.indexOf(document.getElementById("spheal"));
+  let sphealLight = document.getElementById("sphealLight");
+  let sphealLighting = document.getElementById("sphealLighting");
+  let sphealShading = document.getElementById("sphealShading");
+  let night = null;
   let x = 0;
   let y = 0;
   let frame = 0;
@@ -186,6 +192,21 @@ function lightScene() {
       if (sx !== shadows[i].sx) element.style.setProperty("--sx", shadows[i].sx = sx);
       if (sy !== shadows[i].sy) element.style.setProperty("--sy", shadows[i].sy = sy);
     });
+    // The spheal is shaded by the sun, white, or at night the moon, high over the window's top edge.
+    let place = places[spheal];
+    let dark = document.documentElement.dataset.theme === "dark";
+    let toX = innerWidth / 2 - (place.x - scrollX);
+    let toY = -innerHeight - (place.y - scrollY);
+    // In steps of 5°, as each change renders its shading again.
+    let azimuth = String(5 * Math.round(Math.atan2(toY, toX) * 36 / Math.PI));
+    if (sphealLight.getAttribute("azimuth") !== azimuth) sphealLight.setAttribute("azimuth", azimuth);
+    // By day only its sheen, without the shade, which at night darkens it by up to 45%.
+    if (dark !== night) {
+      night = dark;
+      sphealLighting.setAttribute("lighting-color", dark ? SPHEAL_MOONLIGHT : "#fff");
+      let [slope, intercept] = dark ? [.636, .55] : [0, 1];
+      sphealShading.setAttribute("values", `${slope} 0 0 0 ${intercept} 0 ${slope} 0 0 ${intercept} 0 0 ${slope} 0 ${intercept} 0 0 0 1 0`);
+    }
   };
 
   let moveLight = (newX, newY) => {

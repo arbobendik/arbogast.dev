@@ -10,6 +10,28 @@
     <title>Bendik Arbogast - Software Developer</title>
   </head>
   <body>
+    <!-- Shades the spheal as a rounded body lit by the sun, or at night the moon: its outline, blurred, bulges out its edges,
+         darker on the far side and lighter on the near side, its middle left as drawn. The bulge stays gentle, as the blurred
+         outline only has 256 steps, which a steep one shows as blocks. The light's direction and color, and how dark the shade
+         gets, are set by onload.js. Worked out on the spheal made opaque, and cut back to its outline at the end, so its soft
+         edges don't take on the shading as a fringe. -->
+    <svg id="filters" aria-hidden="true">
+      <filter id="sphealShade" color-interpolation-filters="sRGB">
+        <feColorMatrix in="SourceGraphic" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0 1" result="opaque"/>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="10" result="bulge"/>
+        <feDiffuseLighting id="sphealLighting" in="bulge" surfaceScale="20" lighting-color="#fff" result="light">
+          <feDistantLight id="sphealLight" azimuth="225" elevation="45"/>
+        </feDiffuseLighting>
+        <!-- Flat parts face the light at sin(45°), which is left as is, facing away shades. -->
+        <feColorMatrix id="sphealShading" in="light" values=".424 0 0 0 .7 0 .424 0 0 .7 0 0 .424 0 .7 0 0 0 1 0" result="shade"/>
+        <!-- And facing it lightens by up to a fifth. -->
+        <feColorMatrix in="light" values=".683 0 0 0 -.483 0 .683 0 0 -.483 0 0 .683 0 -.483 0 0 0 1 0" result="shine"/>
+        <!-- Multiplied by the shade, then screened by the shine. -->
+        <feComposite in="opaque" in2="shade" operator="arithmetic" k1="1" result="shaded"/>
+        <feComposite in="shaded" in2="shine" operator="arithmetic" k1="-1" k2="1" k3="1" result="lit"/>
+        <feComposite in="lit" in2="SourceAlpha" operator="in"/>
+      </filter>
+    </svg>
     <div id="background"></div>
     <canvas id="ocean"></canvas>
     <div id="sea">

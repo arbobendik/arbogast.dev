@@ -519,7 +519,8 @@ li a {
   }
 }
 
-/* asleep, see sleep in onload.js: eyes shut, breathing slower and deeper */
+/* asleep, see sleep in onload.js: eyes shut, breathing slower and deeper, blowing on a clear drop hanging from its nostril, which
+   it draws in breathing in and which flutters as it breathes out */
 #spheal[data-sleep] .lid {
   transform: scaleY(1);
 }
@@ -532,6 +533,39 @@ li a {
   animation: snore-puff 3.2s steps(8) infinite;
 }
 
+.snot {
+  position: absolute;
+  top: 22%;
+  left: 7.375%;
+  width: 11.25%;
+  height: 18.75%;
+  transform-origin: top;
+  opacity: 0;
+  scale: 1 0;
+  transition: opacity 1s, scale 1s;
+}
+
+/* a square with one sharp corner, turned up and stretched to fill the drop, so it tapers to a point at the top */
+.snot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 70.7%;
+  height: 42.4%;
+  margin: auto;
+  box-sizing: border-box;
+  border: 1px solid #3c506e80;
+  border-radius: 0 50% 50% 50%;
+  background: radial-gradient(circle at 60% 60%, #fff 0 12%, #d8eeff99 30%, #b4d2f04d 70%);
+  transform: scaleY(1.667) rotate(45deg);
+}
+
+#spheal[data-sleep] .snot {
+  opacity: 1;
+  scale: 1;
+  animation: drip 3.2s ease-in-out infinite;
+}
+
 @keyframes snore {
   40% {
     scale: 1.012 1.024;
@@ -541,6 +575,35 @@ li a {
 @keyframes snore-puff {
   40% {
     scale: 1.05;
+  }
+}
+
+@keyframes drip {
+  40% {
+    scale: .8 .6;
+  }
+  50% {
+    scale: 1.1 1.2;
+    rotate: 9deg;
+  }
+  55% {
+    rotate: -8deg;
+  }
+  60% {
+    rotate: 7deg;
+  }
+  65% {
+    rotate: -5deg;
+  }
+  70% {
+    rotate: 4deg;
+  }
+  75% {
+    rotate: -2deg;
+  }
+  80% {
+    scale: 1 1.1;
+    rotate: 0deg;
   }
 }
 

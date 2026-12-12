@@ -41,6 +41,16 @@ const BUOY_LEGS = [[-.962, .275], [.962, .275], [0, -1]];
 const GLINT_SPREAD = .25;
 const GLINT_TWINKLE = 1.5;
 const GLINT_BLOOM_WIDTH = 8;
+// The sun, or moon, stands this high over the window's top edge, per shorter side.
+const SUN_HEIGHT = 2;
+// The sheets' tops are uneven, rising and falling up to ICE_BUMP shorter sides, and rounded off over their outer ICE_RIM_WIDTH,
+// sloping down by up to ICE_RIM there, so they catch the sun, moon and lamp in highlights as sharp as ICE_SHINE, and their
+// slopes facing away from the sun are darkened by up to ICE_RELIEF.
+const ICE_BUMP = .007;
+const ICE_RIM = .3;
+const ICE_RIM_WIDTH = .01;
+const ICE_SHINE = 60;
+const ICE_RELIEF = .25;
 // How far the ocean reaches above and below the window, as a fraction of its height, so scrolling ahead of it never shows its end.
 const OCEAN_OVERSCAN = .25;
 // Seconds the page has to rest after scrolling before the water under the sheets is read back again, and between two readings,
@@ -139,6 +149,13 @@ float edge(vec2 p, int i) {
   float angle = mod(atan(p.y, p.x) + mix(sheets[i].w, side, left), corner) - corner / 2.;
   float jag = mix(.4, .1, left);
   return length(p) - sheets[i].z * cos(corner / 2.) / cos(angle) * (1. - jag / 2. + jag * noise(normalize(p) * 2. + drifts[i].w));
+}
+
+// The height of a sheet's top, d from its middle, turned and shifted with the sheet, so its bumps move with it.
+float bumps(vec2 d, float angle, float seed) {
+  vec2 q = mat2(cos(angle), -sin(angle), sin(angle), cos(angle)) * d + seed;
+  // The finer bumps turned against the coarser ones, so the noise's grid doesn't line up into squares.
+  return float(${ICE_BUMP}) * (.6 * noise(q * 12.) + .4 * noise(mat2(.8, -.6, .6, .8) * q * 31.));
 }
 `;
 // Carries the water along its own flow, spreads its waves, and lets the current, the pointer and the sheets push it.
@@ -257,6 +274,9 @@ void main() {
   // Edges further than .02 away all count as .02 away, so far from every sheet nothing is worked out.
   float ice = .02;
   float slab = .02;
+  // The sheet whose top is here, and how far from its middle.
+  int top = -1;
+  vec2 offset = vec2(0);
   for (int i = seat ? 0 : 1; i < (seat ? 1 : ${ICE_SHEETS}); i++) {
     // Rides the waves averaged over its size, so larger sheets heave less.
     vec4 sheet = sheets[i];
@@ -266,7 +286,12 @@ void main() {
     float heave = seat ? lift : height(sheet.xy) + height(sheet.xy + vec2(sheet.z, 0)) + height(sheet.xy - vec2(sheet.z, 0))
       + height(sheet.xy + vec2(0, sheet.z)) + height(sheet.xy - vec2(0, sheet.z));
     vec2 lifted = p + vec2(0, heave / 5. / lines);
-    ice = min(ice, edge(lifted, i));
+    float rim = edge(lifted, i);
+    if (rim < ice) {
+      top = i;
+      offset = lifted - sheet.xy;
+    }
+    ice = min(ice, rim);
     slab = min(slab, edge(lifted + vec2(0, .01), i));
   }
   float h = height(p);
@@ -302,6 +327,25 @@ void main() {
   // In the light's color, mostly turned to the lamp's, made whiter, as bright as the light's.
   vec3 lamplight = mix(glow, mix(vec3(1), beacon, .6) * max(glow.r, max(glow.g, glow.b)), .7);
   vec3 lighting = mix(tone, lamplight, lit) + (hash(gl_FragCoord.xy) - hash(gl_FragCoord.yx)) / 255.;
+  // A sheet's top, bumpy and rounded off at its rim, shaded where it slopes away from the sun, which stands over the window's
+  // top edge, and glinting where it faces the sun, or the lamp nearby, towards the viewer above.
+  if (top >= 0 && ice < 0.) {
+    float angle = sheets[top].w;
+    float seed = drifts[top].w;
+    float k = .002;
+    vec2 slopes = vec2(bumps(offset + vec2(k, 0), angle, seed) - bumps(offset - vec2(k, 0), angle, seed),
+      bumps(offset + vec2(0, k), angle, seed) - bumps(offset - vec2(0, k), angle, seed)) / (2. * k);
+    slopes -= normalize(offset + 1e-6) * float(${ICE_RIM}) * smoothstep(-float(${ICE_RIM_WIDTH}), 0., ice);
+    vec3 normal = normalize(vec3(-slopes, 1));
+    vec3 toSun = normalize(vec3(sun - p.x, view.y + 1. - p.y, float(${SUN_HEIGHT})));
+    vec3 toLamp = normalize(vec3(foot - p, mast));
+    float away = max(0., 1. - dot(normal, toSun) / toSun.z);
+    float sunShine = pow(max(0., dot(normal, normalize(toSun + vec3(0, 0, 1)))), float(${ICE_SHINE}));
+    float lampShine = pow(max(0., dot(normal, normalize(toLamp + vec3(0, 0, 1)))), float(${ICE_SHINE}));
+    lighting *= 1. - min(1., away) * float(${ICE_RELIEF});
+    lighting = mix(lighting, glint, min(1., sunShine * strength));
+    lighting = mix(lighting, mix(glow, vec3(1), .5), min(1., lampShine * max(0., 1. - buoy / float(${OCEAN_GLOW}))));
+  }
   // Glints on the lines below the sun, flickering, most where the waves slope towards it, so they come and go with the swell,
   // blooming into a soft halo around them that fades in and out with them, only worked out where they show, at least a hundredth.
   float off = (p.x - sun) / float(${GLINT_SPREAD});
@@ -413,8 +457,8 @@ function drawOcean(light) {
       context.uniform1f(draw.scale, side * density);
       context.uniform1f(draw.lines, side / (OCEAN_LINE_SPACING * parseFloat(getComputedStyle(document.documentElement).fontSize)));
       context.uniform1f(draw.density, density);
+      context.uniform2fv(draw.view, view);
     });
-    gl.uniform2fv(programs.draw.view, view);
   };
 
   // Every pass reads the current state and pressure, and writes into the other of a pair, or onto the canvas.

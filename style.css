@@ -331,17 +331,17 @@ li a {
   transform: rotate(-15deg);
 }
 
-/* the highlights of the eyes, against the shadow direction so the spheal looks at the light,
-   and behind them the dim reflections of the original drawing, always on the opposite side */
+/* the highlights of the eyes, towards where it looks, see look in onload.js, and behind them the dim reflections of the original
+   drawing, always on the opposite side */
 .glint, .shade {
   position: absolute;
   border-radius: 50%;
-  transform: translate(calc(var(--sx) * var(--reach)), calc(var(--sy) * var(--reach)));
+  transform: translate(calc(var(--lx, 0) * var(--reach)), calc(var(--ly, 0) * var(--reach)));
   transition: transform .15s;
 }
 
 .glint {
-  --reach: -15%;
+  --reach: 35%;
   top: 12.7%;
   left: 15.1%;
   width: 3.1%;
@@ -350,7 +350,7 @@ li a {
 }
 
 .glint + .glint {
-  --reach: -30%;
+  --reach: 35%;
   top: 17.8%;
   left: 32.3%;
   width: 4.9%;
@@ -358,7 +358,7 @@ li a {
 }
 
 .shade {
-  --reach: 27%;
+  --reach: -27%;
   top: 12.7%;
   left: 15%;
   width: 3.3%;
@@ -367,7 +367,7 @@ li a {
 }
 
 .shade + .shade {
-  --reach: 45%;
+  --reach: -45%;
   top: 18.3%;
   left: 32.6%;
   width: 4.2%;

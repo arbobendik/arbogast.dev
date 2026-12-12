@@ -416,6 +416,41 @@ function animateSpheal() {
     idle();
   }, IDLE_PAUSE_MIN + Math.random() * (IDLE_PAUSE_MAX - IDLE_PAUSE_MIN));
 
+  // Looks at the pointer, or on touch screens where the page was last touched, its eyes turned furthest once that is a width away
+  // from them, at first at the window's top left corner.
+  let gaze = { x: 0, y: 0, page: false };
+  // Where its eyes are on the page, measured again only once the page changes size, so looking never waits for a layout, and
+  // where they look, in steps of an eighth, as each step renders its shading again.
+  let eyes = {};
+  let place = () => {
+    let rect = spheal.getBoundingClientRect();
+    eyes = { x: rect.left + scrollX + .25 * rect.width, y: rect.top + scrollY + .18 * rect.height, width: rect.width };
+  };
+  let looking = [];
+  let look = () => {
+    let dx = gaze.x + (gaze.page ? 0 : scrollX) - eyes.x;
+    let dy = gaze.y + (gaze.page ? 0 : scrollY) - eyes.y;
+    let distance = Math.max(Math.hypot(dx, dy), eyes.width);
+    let toward = [Math.round(8 * dx / distance) / 8, Math.round(8 * dy / distance) / 8];
+    // Written with the next frame, after everything reading the scroll.
+    if (toward[0] !== looking[0] || toward[1] !== looking[1]) requestAnimationFrame(() => {
+      spheal.style.setProperty("--lx", toward[0]);
+      spheal.style.setProperty("--ly", toward[1]);
+    });
+    looking = toward;
+  };
+  let follow = (event) => {
+    let touch = event.pointerType !== "mouse";
+    gaze = { x: event.clientX + (touch ? scrollX : 0), y: event.clientY + (touch ? scrollY : 0), page: touch };
+    look();
+  };
+  window.addEventListener("pointermove", follow);
+  window.addEventListener("pointerdown", follow);
+  window.addEventListener("scroll", look);
+  new ResizeObserver(place).observe(document.body);
+  place();
+  look();
+
   new MutationObserver(() => document.documentElement.dataset.theme === "dark" ? sleep() : wake())
     .observe(document.documentElement, { attributeFilter: ["data-theme"] });
   spheal.addEventListener("pointerenter", () => {

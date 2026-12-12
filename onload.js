@@ -65,6 +65,9 @@ const REVEAL_IMAGE_SPEED = .75;
 
 const PATH_SCREENSHOT = "FlexLight/static/screenshots/screen";
 const PATH_GLOW = "images/glow/screen";
+// The gallery moves on to its next screenshot this often in milliseconds, swelling as it does when hovered, over this long.
+const GALLERY_PERIOD = 10000;
+const GALLERY_SWELL = 600;
 
 // Kept apart so the address only exists in the page after a click, out of reach of scrapers reading the source.
 const MAIL_PARTS = ["bendik", "arbogast.dev"];
@@ -581,6 +584,11 @@ window.addEventListener("DOMContentLoaded", async () => {
 
       img.addEventListener("pointerover", updateImage);
       updateImage();
+      setInterval(() => {
+        updateImage();
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+          img.animate([{}, { transform: "scale(1.02)" }, {}], { duration: GALLERY_SWELL, easing: "ease-in-out" });
+      }, GALLERY_PERIOD);
       break;
 
     case "iframe":

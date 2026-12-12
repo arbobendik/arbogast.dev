@@ -8,7 +8,7 @@ html {
   /* the sea spans it, down through the margin the last section leaves below the body */
   position: relative;
   --base: #bdd6dd;
-  --tone: #c4f1ff;
+  --tone: #e2f8ff;
   --menu: #bdd6dd80;
   --text: #333;
   --name: #282828;
@@ -30,7 +30,7 @@ html {
 
 html[data-theme="dark"] {
   --base: #111;
-  --tone: #0e0222;
+  --tone: #070111;
   --menu: #1114;
   --text: #aaa;
   --name: #ccc;

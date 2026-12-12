@@ -54,11 +54,11 @@ const SNORE_PAUSE_MIN = 2000;
 const SNORE_PAUSE_MAX = 4000;
 const SNORE_LETTERS = "ZzzZZ";
 // Blur of content not shown yet in rem, and the longest it takes to sharpen in seconds, even right at the window edge.
-const REVEAL_BLUR = 1.5;
+const REVEAL_BLUR = .75;
 const REVEAL_TIME = 5;
 // How fast content sharpens in rem per second when it is REVEAL_LINE, a fraction of the window height, away from the nearer
 // of the top and bottom window edge, exponentially faster further in and slower towards the edges.
-const REVEAL_SPEED = 4;
+const REVEAL_SPEED = 2;
 const REVEAL_LINE = .25;
 // Images sharpen at this fraction of the speed of the text beside them, still within REVEAL_TIME.
 const REVEAL_IMAGE_SPEED = .75;

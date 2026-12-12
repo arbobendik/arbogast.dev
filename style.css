@@ -14,6 +14,10 @@ html {
   --name: #282828;
   --shadow-dark: #73858a;
   --light: #f2fdff;
+  /* how much the panes the text sits on blur the sea behind them */
+  --pane-blur: .2rem;
+  /* their edges look like the ocean's lines, the text color at OCEAN_INK and OCEAN_LINE_WIDTH as in ocean.js */
+  --pane-edge: 2px solid color-mix(in srgb, var(--text) 13%, transparent);
   /* direction shadows are cast in, set by onload.js */
   --sx: 1;
   --sy: 1;
@@ -521,19 +525,85 @@ html[data-theme="dark"] .webIcon::before {
   background: url("icons/blender.svg") center / contain no-repeat;
 }
 
-#links > .note {
-  width: auto;
-}
-
+/* every text is as wide as the galleries, narrower only where the window leaves no room for that beside a gallery */
 .note {
   flex: none;
-  width: calc(100% - 4rem - min(35rem, 80vmin));
+  box-sizing: border-box;
+  width: min(35rem, 100% - 4rem - min(35rem, 80vmin));
   text-align: left;
+}
+
+/* the panes, clear, only blurring the sea behind them a little */
+#whoami > .note, #links > .note, #dsgvoContent, #projects {
+  backdrop-filter: blur(var(--pane-blur));
+  -webkit-backdrop-filter: blur(var(--pane-blur));
+}
+
+/* the text alone floats on a rounded pane of its own */
+#whoami > .note, #links > .note, #dsgvoContent {
+  box-sizing: border-box;
+  padding: 1.5rem 2rem;
+  border: var(--pane-edge);
+  border-radius: .75rem;
+}
+
+/* the projects and the texts on them share one pane spanning the window, outside of the sections, which are blurred while
+   they are revealed, so the pane stays sharp and in one piece */
+#projects {
+  border-block: var(--pane-edge);
+  margin-block: 5vh;
+}
+
+#projects > .subsection {
+  padding-block: 4rem;
+}
+
+.note > :first-child, #dsgvoContent > :first-child {
+  margin-top: 0;
+}
+
+.note > :last-child, #dsgvoContent > :last-child {
+  margin-bottom: 0;
+}
+
+/* on no pane, centered on the page */
+#solutions {
+  justify-content: center;
+}
+
+#solutions > .note {
+  width: auto;
+  max-width: 100%;
+}
+
+#solutions > .note, #solutions > .note p {
+  text-align: center;
 }
 
 .subsection > .gallery {
   flex: none;
   max-width: min(35rem, 80vmin);
+}
+
+/* side by side, the links' pane reaches out over the section's side padding to the left edge of the window */
+@media not ((max-width: 62.5rem) or (max-aspect-ratio: 143/100)) {
+  /* counted within the pane, the projects keep alternating as they did among the other sections */
+  #projects > .subsection:nth-of-type(odd) {
+    flex-direction: row-reverse;
+  }
+
+  #projects > .subsection:nth-of-type(even) {
+    flex-direction: row;
+  }
+
+  #links > .note {
+    width: calc(10vw + min(35rem, 100% - 4rem - min(35rem, 80vmin)));
+    margin-left: -10vw;
+    /* its text starts where the other content on the left does, at the section's side padding */
+    padding-left: 10vw;
+    border-left: none;
+    border-radius: 0 .75rem .75rem 0;
+  }
 }
 
 /* too narrow for two columns, everything follows in one centered column */

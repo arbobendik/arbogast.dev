@@ -25,6 +25,8 @@ html {
   --glint-aura: #fff;
   /* the buoy's lamp, a warm light, the same by day and night */
   --lamp: #ffb547;
+  /* how much of its lamp's light the buoy's shadow takes away */
+  --buoy-shadow: .5;
   /* how much the panes the text sits on blur the sea behind them */
   --pane-blur: .2rem;
   /* their edges look like the ocean's lines, the text color at OCEAN_INK and OCEAN_LINE_WIDTH as in ocean.js */
@@ -51,6 +53,7 @@ html[data-theme="dark"] {
   --glint-strength: .7;
   --glint-bloom: .5;
   --glint-aura: #c8d4ff;
+  --buoy-shadow: 1;
 }
 
 html::-webkit-scrollbar {
@@ -637,6 +640,12 @@ html[data-theme="dark"] .webIcon::before {
   overflow: visible;
   transform-origin: 50% 90%;
   will-change: translate, rotate;
+}
+
+#buoy .hull, #buoy .cage, #buoy .lamp {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
 }
 
 #buoy .hull, #buoy .cage {

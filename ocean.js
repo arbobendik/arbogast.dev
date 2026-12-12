@@ -27,6 +27,14 @@ const BUOY_REFLECTION = .12;
 const BUOY_SPREAD = .015;
 const BUOY_PULSE = 6;
 const BUOY_DIM = .8;
+// The buoy shades the water from its lamp, by as much as the theme's --buoy-shadow, in a soft ring around its float and in rays
+// from its cage's three legs, BUOY_RAY_WIDTH wide at the float and fading out over BUOY_RAY shorter sides, seen at a slant that
+// makes its float look BUOY_FLAT times wider than deep, and its legs reaching out from it along BUOY_LEGS, as the buoy's picture
+// draws them.
+const BUOY_RAY_WIDTH = .004;
+const BUOY_RAY = .25;
+const BUOY_FLAT = 2;
+const BUOY_LEGS = [[-.962, .275], [.962, .275], [0, -1]];
 // The sun, or the moon on the dark theme, glints on the water's lines in a band below it this wide per shorter side, as it
 // stands over the middle of the window, the most on the waves' slopes facing it, flickering this many times a second. How strong
 // the glints are and how much they bloom, over this many CSS pixels to either side of the lines, comes from the theme.
@@ -137,13 +145,17 @@ float edge(vec2 p, int i) {
 const OCEAN_WATER = `
 uniform vec4 pointer;
 uniform float shift;
+// The buoy's float, where it is, its radius and how fast it moves.
+uniform vec3 buoy;
+uniform vec2 buoyDrift;
 
 float finger(vec2 p, vec2 center) {
   return exp(-dot(p - center, p - center) / float(${POINTER_RADIUS ** 2}));
 }
 
+// Sheet i, or after them the buoy's round float.
 float under(vec2 p, int i) {
-  return clamp(.5 - edge(p, i) * float(${OCEAN_CELLS}), 0., 1.);
+  return clamp(.5 - (i < ${ICE_SHEETS} ? edge(p, i) : length(p - buoy.xy) - buoy.z) * float(${OCEAN_CELLS}), 0., 1.);
 }
 
 void main() {
@@ -169,12 +181,13 @@ void main() {
   water.b -= float(${POINTER_DEPTH}) * (finger(p, pointer.xy) - finger(p, pointer.xy - pointer.zw * float(${OCEAN_STEP})));
   // Where the sheets were a step ago, relative to the water.
   vec2 flow = water.xy;
-  for (int i = 0; i < ${ICE_SHEETS}; i++) {
+  for (int i = 0; i <= ${ICE_SHEETS}; i++) {
+    vec2 drift = i < ${ICE_SHEETS} ? drifts[i].xy : buoyDrift;
     float now = under(p, i);
-    float before = under(p + (drifts[i].xy - flow) * float(${OCEAN_STEP}), i);
+    float before = under(p + (drift - flow) * float(${OCEAN_STEP}), i);
     water.b -= float(${ICE_DRAFT}) * (now - before);
     water.ba *= 1. - now * float(${ICE_CALM});
-    water.xy = mix(water.xy, drifts[i].xy, now * float(${ICE_GRIP}));
+    water.xy = mix(water.xy, drift, now * float(${ICE_GRIP}));
   }
   fragColor = water;
 }`;
@@ -217,6 +230,8 @@ uniform float strength;
 uniform float bloom;
 uniform vec2 foot;
 uniform float mast;
+uniform float floatSize;
+uniform float buoyShadow;
 uniform float sun;
 uniform float scroll;
 uniform float behind;
@@ -266,7 +281,24 @@ void main() {
   // the 8 bits it ends up in, so it fades without bands.
   float buoy = length(p - foot);
   float pulse = mix(float(${BUOY_DIM}), 1., .5 + .5 * sin(time * float(${2 * Math.PI / BUOY_PULSE})));
-  float lit = max(0., 1. - buoy / float(${OCEAN_GLOW})) * pulse;
+  // The buoy's own shadow, falling on the waves, raised with them as the lines are, taking away the lamp's light, by as much as the
+  // theme's --buoy-shadow, but not its reflection, which doesn't light the water.
+  vec2 b = p - foot;
+  vec2 plan = vec2(b.x, (b.y + h / lines) * float(${BUOY_FLAT}));
+  float shadow = 0.;
+  // Its rays faded to a hundredth well within this.
+  if (length(plan) < floatSize + 5. * float(${BUOY_RAY})) {
+    shadow = 1. - smoothstep(1.9 * floatSize, 2.2 * floatSize, length(plan));
+    vec2 legs[3] = vec2[3](${BUOY_LEGS.map(([x, y]) => `vec2(${x}, ${y})`).join(", ")});
+    for (int i = 0; i < 3; i++) {
+      float along = dot(plan, legs[i]) - floatSize;
+      float width = float(${BUOY_RAY_WIDTH}) + .05 * along;
+      float ray = step(0., along) * (1. - smoothstep(width / 2., width, abs(dot(plan, vec2(-legs[i].y, legs[i].x)))));
+      shadow = max(shadow, ray * exp(-along / float(${BUOY_RAY})));
+    }
+  }
+  float unshaded = 1. - shadow * buoyShadow;
+  float lit = max(0., 1. - buoy / float(${OCEAN_GLOW})) * pulse * unshaded;
   // In the light's color, mostly turned to the lamp's, made whiter, as bright as the light's.
   vec3 lamplight = mix(glow, mix(vec3(1), beacon, .6) * max(glow.r, max(glow.g, glow.b)), .7);
   vec3 lighting = mix(tone, lamplight, lit) + (hash(gl_FragCoord.xy) - hash(gl_FragCoord.yx)) / 255.;
@@ -293,7 +325,6 @@ void main() {
   vec3 sea = mix(mix(mix(lighting, color, ink), aura, blooming), glint, glinting);
   // The lamp's warm light on the water around the float, and the lamp mirrored in the water below it, broken up by the waves and
   // spreading out as it goes further.
-  vec2 b = p - foot;
   float below = -b.y;
   float mirrored = 0.;
   if (below > 0. && below < 5. * float(${BUOY_REFLECTION})) {
@@ -302,7 +333,7 @@ void main() {
     mirrored = water * open * exp(-below / float(${BUOY_REFLECTION}) - spread * spread) * ripple;
   }
   float pool = exp(-dot(b, b) / float(${BUOY_HALO ** 2})) * .35;
-  sea = mix(sea, beacon, min(1., pool * pulse));
+  sea = mix(sea, beacon, min(1., pool * pulse * unshaded));
   sea = mix(sea, beacon, min(1., mirrored * pulse));
   fragColor = vec4(sea, 1);
 }`;
@@ -449,6 +480,8 @@ function drawOcean(light) {
   let spheal = document.getElementById("spheal");
   let seat = { angle: .3, sides: 7, seed: 42 };
   let place = {};
+  // Where the buoy's float was in the last step.
+  let mooredAt = { x: 0, y: 0 };
   // Its canvas, on the page around where it can reach: 1.2 sizes sideways, as far up and down as it is flattened, and the most
   // the waves lift it by, .1, and its slab lies below, .01, with a little room for its outline.
   let box = {};
@@ -508,7 +541,13 @@ function drawOcean(light) {
     let y = (innerHeight + reach - place.y + scrollY) / side;
     let vy = elapsed && (y - seat.y - scrolled) / elapsed;
     Object.assign(seat, { x: place.x / side, y, size: place.size / side });
-    let all = [seat, ...sheets];
+    // The buoy's float, which lightScene moves, its speed through the water worked out like the spheal's sheet's, bumping the sheets
+    // as one, how they bump it handed back to lightScene.
+    let moored = { x: light.foot[0] / side, y: (innerHeight + reach - light.foot[1]) / side, size: light.size / side };
+    let floating = [elapsed && (moored.x - mooredAt.x) / elapsed, elapsed && (moored.y - mooredAt.y - scrolled) / elapsed];
+    Object.assign(moored, { vx: floating[0], vy: floating[1] });
+    mooredAt = moored;
+    let all = [seat, moored, ...sheets];
     all.forEach((a, i) => all.slice(i + 1).forEach((b) => {
       let dx = b.x - a.x;
       let dy = b.y - a.y;
@@ -521,6 +560,10 @@ function drawOcean(light) {
       b.vy += dy * push;
     }));
     Object.assign(seat, { vx: 0, vy });
+    light.kick = [light.kick[0] + moored.vx - floating[0], light.kick[1] + moored.vy - floating[1]];
+    gl.useProgram(programs.water.program);
+    gl.uniform3f(programs.water.buoy, moored.x, moored.y, moored.size);
+    gl.uniform2fv(programs.water.buoyDrift, floating);
     let margin = 2 * ICE_SIZE_MAX;
     sheets = sheets.filter((sheet) => sheet.x > -margin && sheet.x < view[0] + margin && sheet.y > -margin && sheet.y < view[1] + margin);
     all = [seat, ...sheets];
@@ -545,6 +588,7 @@ function drawOcean(light) {
       context.useProgram(draw.program);
       context.uniform1f(draw.strength, parseFloat(style.getPropertyValue("--glint-strength")) || 0);
       context.uniform1f(draw.bloom, parseFloat(style.getPropertyValue("--glint-bloom")) || 0);
+      context.uniform1f(draw.buoyShadow, parseFloat(style.getPropertyValue("--buoy-shadow")) || 0);
       [["color", style.color], ["tone", style.backgroundColor], ["glow", style.borderTopColor], ["glint", style.outlineColor],
         ["aura", style.textDecorationColor], ["beacon", style.columnRuleColor]]
         .forEach(([name, value]) => context.uniform3fv(draw[name], value.match(/\d+/g).map((c) => c / 255)));
@@ -577,6 +621,7 @@ function drawOcean(light) {
     let mast = Math.max(0, light.foot[1] - light.y) / side;
     gl.uniform2fv(programs.draw.foot, foot);
     gl.uniform1f(programs.draw.mast, mast);
+    gl.uniform1f(programs.draw.floatSize, light.size / side);
     gl.uniform1f(programs.draw.behind, shift);
     gl.uniform1f(programs.draw.sun, sunAt());
     pass(programs.draw, null);
@@ -587,6 +632,7 @@ function drawOcean(light) {
     seatGl.uniform4fv(seatDraw.drifts, driftData);
     seatGl.uniform2fv(seatDraw.foot, foot);
     seatGl.uniform1f(seatDraw.mast, mast);
+    seatGl.uniform1f(seatDraw.floatSize, light.size / side);
     seatGl.uniform1f(seatDraw.sun, sunAt());
     seatGl.uniform1f(seatDraw.lift, around.reduce((sum, point, i) => sum + samples[(ICE_SHEETS + i) * 4 + 2], 0));
     seatGl.uniform2f(seatDraw.origin, (box.left - scrollX) / side, (innerHeight + reach - box.top - box.height + scrollY) / side);

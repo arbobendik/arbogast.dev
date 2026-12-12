@@ -136,10 +136,10 @@ function castShadows() {
 }
 
 // A lamp on a buoy floats on the ocean, every shadow on the page is cast away from it. Returns where it and the buoy's float at
-// the waterline are in the window, for drawOcean to light the water from, and takes the water's flow under the buoy from
-// drawOcean, upwards in its units.
+// the waterline are in the window and the float's radius, for drawOcean to light the water from and push it with, and takes the
+// water's flow under the buoy and how sheets bumping it changed its speed from drawOcean, upwards in its units.
 function lightScene() {
-  let light = { x: 0, y: 0, foot: [0, 0], flow: [0, 0] };
+  let light = { x: 0, y: 0, foot: [0, 0], size: 0, flow: [0, 0], kick: [0, 0] };
   let elements = Array.from(document.querySelectorAll("h1, h2, p, li, #name, #nav, #dsgvo, #spheal"));
   let spheal = elements.indexOf(document.getElementById("spheal"));
   let x = 0;
@@ -199,6 +199,7 @@ function lightScene() {
   let buoyBox = document.getElementById("buoy");
   let buoyPicture = buoyBox.querySelector("svg");
   let lamp = document.getElementById("buoyLamp");
+  let float = buoyPicture.querySelector(".top");
   let mooring = null;
   let moor = () => {
     let rect = buoyBox.getBoundingClientRect();
@@ -206,6 +207,7 @@ function lightScene() {
     let at = (px, py) => [rect.left + scrollX + (px - view.x) / view.width * rect.width,
       rect.top + scrollY + (py - view.y) / view.height * rect.height];
     mooring = { foot: at(0, 8), lamp: at(lamp.cx.baseVal.value, lamp.cy.baseVal.value) };
+    light.size = float.rx.baseVal.value / view.width * rect.width;
   };
   // Its lamp pulses as its light on the water does, which drawOcean times from when the page started.
   buoyBox.querySelectorAll(".beacon").forEach((beacon) => beacon.getAnimations().forEach((animation) => animation.startTime = 0));
@@ -216,13 +218,27 @@ function lightScene() {
   let buoy = { x: 0, y: 0, vx: 0, vy: 0 };
   let lastTime = 0;
   let wander = (t) => .6 * Math.sin(t * .9) + .4 * Math.sin(t * 2.3 + 1);
+  // Held by a pointer where it was taken, as far as its chain lets it.
+  let held = null;
+  buoyPicture.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    let side = Math.min(innerWidth, innerHeight);
+    held = { x: event.clientX, y: event.clientY, dx: buoy.x - event.clientX / side, dy: buoy.y - event.clientY / side };
+  });
+  window.addEventListener("pointermove", (event) => held && Object.assign(held, { x: event.clientX, y: event.clientY }));
+  ["pointerup", "pointercancel"].forEach((type) => window.addEventListener(type, () => held = null));
   let bob = (time) => {
     if (stale) moor();
     let elapsed = Math.min((time - lastTime) / 1000, .1);
     lastTime = time;
     let side = Math.min(innerWidth, innerHeight);
-    buoy.vx += (BUOY_DRAG * (light.flow[0] - buoy.vx) - BUOY_SPRING * buoy.x) * elapsed;
-    buoy.vy += (BUOY_DRAG * (-light.flow[1] - buoy.vy) - BUOY_SPRING * buoy.y) * elapsed;
+    buoy.vx += (BUOY_DRAG * (light.flow[0] - buoy.vx) - BUOY_SPRING * buoy.x) * elapsed + light.kick[0];
+    buoy.vy += (BUOY_DRAG * (-light.flow[1] - buoy.vy) - BUOY_SPRING * buoy.y) * elapsed - light.kick[1];
+    light.kick = [0, 0];
+    if (held) {
+      buoy.vx = elapsed && (held.x / side + held.dx - buoy.x) / elapsed;
+      buoy.vy = elapsed && (held.y / side + held.dy - buoy.y) / elapsed;
+    }
     buoy.x += buoy.vx * elapsed;
     buoy.y += buoy.vy * elapsed;
     // The chain stops it, taking away its speed away from the mooring.

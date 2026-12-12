@@ -388,6 +388,7 @@ li a {
   background-color: #9eb1d2;
   transform: scaleY(0);
   transform-origin: top;
+  transition: transform .8s;
 }
 
 .lid + .lid {
@@ -515,6 +516,62 @@ li a {
 @keyframes puff {
   40% {
     scale: 1.03;
+  }
+}
+
+/* asleep, see sleep in onload.js: eyes shut, breathing slower and deeper */
+#spheal[data-sleep] .lid {
+  transform: scaleY(1);
+}
+
+#spheal[data-sleep] #sphealBody {
+  animation: snore 3.2s steps(8) infinite;
+}
+
+#spheal[data-sleep] #sphealSnout {
+  animation: snore-puff 3.2s steps(8) infinite;
+}
+
+@keyframes snore {
+  40% {
+    scale: 1.012 1.024;
+  }
+}
+
+@keyframes snore-puff {
+  40% {
+    scale: 1.05;
+  }
+}
+
+/* a comic ZzzZZ rising from the sleeping spheal's head, placed and filled with letters by onload.js */
+.zzz {
+  position: absolute;
+  pointer-events: none;
+  font: italic 900 1rem "Roboto";
+  color: var(--name);
+  white-space: nowrap;
+  animation: zzz 3s ease-out forwards;
+}
+
+.zzz b {
+  display: inline-block;
+}
+
+@keyframes zzz {
+  from {
+    opacity: 0;
+    scale: .5;
+    rotate: -12deg;
+  }
+  20% {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    translate: 2rem -3rem;
+    rotate: 6deg;
   }
 }
 

@@ -47,6 +47,12 @@ const CLAP_COUNT = 3;
 const CLAP_DURATION = 350;
 const CLAP_ANGLE = 20;
 const CLAP_SCALE = .55;
+// In dark mode it falls asleep this long, on entering it and as one of its idle animations, a ZzzZZ rising from it after random
+// pauses.
+const SLEEP_DURATION = 15000;
+const SNORE_PAUSE_MIN = 2000;
+const SNORE_PAUSE_MAX = 4000;
+const SNORE_LETTERS = "ZzzZZ";
 // Blur of content not shown yet in rem, and the longest it takes to sharpen in seconds, even right at the window edge.
 const REVEAL_BLUR = 1.5;
 const REVEAL_TIME = 5;
@@ -319,6 +325,7 @@ function animateSpheal() {
   let flippers = [[document.getElementById("sphealFlipper"), 1], [document.getElementById("sphealFlipperBack"), -1]];
 
   let blink = () => {
+    if ("sleep" in spheal.dataset) return;
     let iterations = 1 + Math.floor(Math.random() * 2);
     lids.forEach((lid) => lid.animate({ transform: ["scaleY(0)", "scaleY(1)", "scaleY(0)"] }, { duration: BLINK_DURATION, iterations }));
   };
@@ -363,14 +370,56 @@ function animateSpheal() {
     { rotate: ["0deg", -down * CLAP_ANGLE + "deg", "0deg"], scale: ["1", CLAP_SCALE + " 1", "1"] },
     { duration: CLAP_DURATION, iterations: CLAP_COUNT, easing: "ease-in-out" }).finished));
 
-  // After every random pause does one of these, then waits for the next.
+  // A ZzzZZ rising from its head, each letter larger and higher than the last.
+  let snore = () => {
+    let rect = spheal.getBoundingClientRect();
+    let zzz = document.createElement("span");
+    zzz.className = "zzz";
+    zzz.ariaHidden = "true";
+    Array.from(SNORE_LETTERS, (letter, i) => {
+      let bold = document.createElement("b");
+      bold.textContent = letter;
+      Object.assign(bold.style, { fontSize: (letter === "Z" ? 1.2 : .8) + .15 * i + "em", translate: `0 ${-.3 * i}em` });
+      zzz.append(bold);
+    });
+    Object.assign(zzz.style, { left: rect.left + scrollX + .4 * rect.width + "px", top: rect.top + scrollY + "px" });
+    zzz.addEventListener("animationend", () => zzz.remove());
+    document.body.append(zzz);
+  };
+
+  // Sleeps until SLEEP_DURATION passed or wake is called, starting over if already asleep.
+  let wake = () => {};
+  let sleep = () => new Promise((resolve) => {
+    wake();
+    spheal.dataset.sleep = "";
+    let pause = () => SNORE_PAUSE_MIN + Math.random() * (SNORE_PAUSE_MAX - SNORE_PAUSE_MIN);
+    let keepSnoring = () => {
+      snore();
+      snoring = setTimeout(keepSnoring, pause());
+    };
+    let snoring = setTimeout(keepSnoring, pause());
+    let alarm = setTimeout(() => wake(), SLEEP_DURATION);
+    wake = () => {
+      clearTimeout(snoring);
+      clearTimeout(alarm);
+      delete spheal.dataset.sleep;
+      wake = () => {};
+      resolve();
+    };
+  });
+
+  // After every random pause does one of these, sleeping too in dark mode, unless asleep already, then waits for the next.
   let idles = [swing, smile, clap];
   let idle = () => setTimeout(async () => {
-    await idles[Math.floor(Math.random() * idles.length)]();
+    let choices = document.documentElement.dataset.theme === "dark" ? [...idles, sleep] : idles;
+    if (!("sleep" in spheal.dataset)) await choices[Math.floor(Math.random() * choices.length)]();
     idle();
   }, IDLE_PAUSE_MIN + Math.random() * (IDLE_PAUSE_MAX - IDLE_PAUSE_MIN));
 
+  new MutationObserver(() => document.documentElement.dataset.theme === "dark" ? sleep() : wake())
+    .observe(document.documentElement, { attributeFilter: ["data-theme"] });
   spheal.addEventListener("pointerenter", () => {
+    wake();
     if (spheal.dataset.trick) return;
     spheal.style.setProperty("--turns", ROLL_TURNS_MIN + Math.floor(Math.random() * (ROLL_TURNS_MAX - ROLL_TURNS_MIN + 1)));
     spheal.dataset.trick = SPHEAL_TRICKS[Math.floor(Math.random() * SPHEAL_TRICKS.length)];
